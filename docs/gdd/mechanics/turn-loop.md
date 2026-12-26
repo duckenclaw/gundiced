@@ -15,7 +15,7 @@ params:
   result_delay: 0.9
 source:
   players: src/match/match.gd#PLAYERS.size
-  die_sides: 'src/match/match.gd#/_turn_base = randi_range\(1, (\d+)\)/'
+  die_sides: 'src/match/match.gd#/_turn_base = _dice_rng\.randi_range\(1, (\d+)\)/'
   tie_pause: 'src/match/match.gd#/ROLL AGAIN.*?create_timer\(([\d.]+)\)/'
   grenade_pause: 'src/match/match.gd#/if exploded:\s*await get_tree\(\)\.create_timer\(([\d.]+)\)/'
   skip_pause: 'src/match/match.gd#/SKIPPED.*?create_timer\(([\d.]+)\)/'
