@@ -131,6 +131,16 @@ godot --headless --path . --import
 godot --headless --path . --script tests/test_gundiced.gd
 ```
 
+## Design document
+
+The design lives in [`docs/GDD.md`](docs/GDD.md), an Obsidian vault with one page per mechanic, weapon,
+piece of terrain and level. Every number on those pages names its source in the game; after changing
+one, update the pages (CI checks them):
+
+```bash
+godot --headless --path . --script tools/gdd_check.gd -- --write
+```
+
 ## Credits
 
 Character, weapon art and the step/shot/pickup sounds come from the original

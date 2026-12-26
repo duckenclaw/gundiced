@@ -1,0 +1,22 @@
+# Obsidian Bases view of docs/gdd/weapons. Nested frontmatter is read through
+# formulas, so numbers stay in one place.
+filters:
+  and:
+    - file.inFolder("docs/gdd/weapons")
+    - type == "weapon"
+formulas:
+  ammo: note.stats.ammo
+properties:
+  formula.ammo:
+    displayName: Shots (-1 = endless)
+views:
+  - type: table
+    name: Weapons
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - category
+      - formula.ammo
+      - status

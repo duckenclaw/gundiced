@@ -1,0 +1,18 @@
+# Obsidian Bases view of docs/gdd/mechanics. Nested frontmatter is read through
+# formulas, so numbers stay in one place.
+filters:
+  and:
+    - file.inFolder("docs/gdd/mechanics")
+    - type == "mechanic"
+views:
+  - type: table
+    name: Mechanics
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - category
+      - code
+      - status
+      - updated

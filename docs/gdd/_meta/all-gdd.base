@@ -1,0 +1,43 @@
+# Every GDD page with frontmatter. Use it to find stale or draft pages.
+filters:
+  and:
+    - file.inFolder("docs")
+    - file.ext == "md"
+    - type != "index"
+    - '!file.inFolder("docs/gdd/_templates")'
+formulas:
+  days_since_update: if(updated, (now() - date(updated)).days.round(0), "")
+properties:
+  formula.days_since_update:
+    displayName: Days since update
+views:
+  - type: table
+    name: By type
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - updated
+      - formula.days_since_update
+      - file.folder
+  - type: table
+    name: Stale first
+    order:
+      - file.name
+      - type
+      - updated
+      - formula.days_since_update
+    sort:
+      - property: updated
+        direction: ASC
+  - type: table
+    name: Not prototype yet
+    filters:
+      and:
+        - status != "prototype"
+    order:
+      - file.name
+      - type
+      - status
