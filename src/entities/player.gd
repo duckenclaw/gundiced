@@ -105,27 +105,7 @@ func set_controllable(v: bool) -> void:
 	t.tween_property(_ring, "modulate:a", 0.55 if v else 0.0, 0.2)
 
 
-# --- Input ---------------------------------------------------------------------
-
-func _process(_delta: float) -> void:
-	if not controllable or Engine.is_editor_hint():
-		return
-	for what: StringName in [&"end_turn", &"shoot", &"cancel", &"shield"]:
-		if Input.is_action_just_pressed(what):
-			act(what)
-			return
-	var d := _pressed_dir()
-	if d != Vector2i.ZERO:
-		act(&"move", d)
-
-
-func _pressed_dir() -> Vector2i:
-	if Input.is_action_just_pressed("move_right"): return Vector2i.RIGHT
-	if Input.is_action_just_pressed("move_left"): return Vector2i.LEFT
-	if Input.is_action_just_pressed("move_up"): return Vector2i.UP
-	if Input.is_action_just_pressed("move_down"): return Vector2i.DOWN
-	return Vector2i.ZERO
-
+# --- Actions -------------------------------------------------------------------
 
 ## Everything a player can do goes through here, wherever it comes from. The same
 ## calls in the same order, with the same rolls, always give the same duel.

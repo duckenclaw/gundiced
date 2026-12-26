@@ -1,5 +1,5 @@
 extends Control
-## Title screen: pick an arena, read the controls, start a hot-seat duel.
+## Title screen: pick an arena, read the controls, start a duel.
 
 const MATCH_SCENE := "res://src/match/match.tscn"
 const P1 := preload("res://assets/players/player1.png")
@@ -8,6 +8,10 @@ const P2 := preload("res://assets/players/player2.png")
 var _t := 0.0
 var _p1: TextureRect
 var _p2: TextureRect
+var _menu: VBoxContainer
+var _who: Label
+var _keys: Label
+var _options: OptionsPanel
 
 
 func _ready() -> void:
@@ -27,31 +31,66 @@ func _ready() -> void:
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 9)
 	add_child(col)
+	_menu = col
 	Hud.place(col, Control.PRESET_CENTER, Vector2(-300, -330), Vector2(600, 660))
 
-	var title := Hud._label(col, 96, Color(1, 0.82, 0.3))
+	var title := Hud._label(col, 84, Color(1, 0.82, 0.3))
 	title.text = "GUNDICED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var sub := Hud._label(col, 20, Hud.CREAM)
 	sub.text = "Roll the D6. Spend the AP. Don't get shot."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(_spacer(18))
+	col.add_child(_spacer(8))
 
 	var first: Button
 	for lvl in Match.LEVELS:
-		var b := _button(col, lvl["name"])
+		var b := Hud.button(col, lvl["name"], 320, 48)
 		b.pressed.connect(_start.bind(lvl["path"]))
 		if first == null:
 			first = b
-	var quit := _button(col, "Quit")
+	var options := Hud.button(col, "Options and keys", 320, 48)
+	var quit := Hud.button(col, "Quit", 320, 48)
 	quit.pressed.connect(get_tree().quit)
-	col.add_child(_spacer(14))
-	var help := Hud._label(col, 16, Color(Hud.CREAM, 0.8))
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.text = "Hot-seat, one keyboard.\nWASD / arrows  move & push  ·  Space / Z  aim, then fire\nQ / X  turn your shield  ·  E  cancel aim  ·  Esc  menu"
+	col.add_child(_spacer(6))
+	_who = Hud._label(col, 18, Hud.GOLD)
+	_who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_keys = Hud._label(col, 15, Color(Hud.CREAM, 0.8))
+	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_options = OptionsPanel.new()
+	_options.hide()
+	center.add_child(_options)
+	options.pressed.connect(func() -> void:
+		_menu.hide()
+		_options.open())
+	_options.closed.connect(func() -> void:
+		_menu.show()
+		_refresh_help()
+		options.grab_focus())
+	get_node("/root/GameSettings").controls_changed.connect(_refresh_help)
+	_refresh_help()
 	first.grab_focus()
+
+
+## Who plays with what, and every key of the devices in use.
+func _refresh_help() -> void:
+	_who.text = Controls.summary()
+	var lines: PackedStringArray = []
+	for pad: bool in [false, true]:
+		if pad and not Controls.has_pads or not pad and not Controls.shared and not Controls.KEYBOARD in Controls.devices:
+			continue
+		var parts: PackedStringArray = ["%s move, aim" % Controls.move_keys(pad)]
+		for action: Array in [[&"shoot", "aim, fire"], [&"cancel", "cancel"], [&"shield", "shield"],
+				[&"end_turn", "end turn"], [&"rematch", "rematch"], [&"menu", "menu"]]:
+			parts.append("%s %s" % [Controls.name_of(action[0], pad), action[1]])
+		lines.append("  ·  ".join(parts))
+	_keys.text = "\n".join(lines)
 
 
 func _process(delta: float) -> void:
@@ -74,30 +113,6 @@ func _portrait(tex: Texture2D) -> TextureRect:
 	add_child(r)
 	r.size = Vector2(280, 300)
 	return r
-
-
-func _button(parent: Node, text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(320, 52)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.add_theme_font_size_override("font_size", 24)
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.22, 0.14, 0.1)
-	normal.border_color = Color(0.55, 0.36, 0.2)
-	normal.set_border_width_all(3)
-	normal.set_corner_radius_all(10)
-	var hover := normal.duplicate()
-	hover.bg_color = Color(0.45, 0.27, 0.14)
-	hover.border_color = Color(1, 0.82, 0.3)
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("focus", hover)
-	b.add_theme_stylebox_override("pressed", hover)
-	b.add_theme_color_override("font_color", Hud.CREAM)
-	b.mouse_entered.connect(b.grab_focus)
-	parent.add_child(b)
-	return b
 
 
 func _spacer(h: float) -> Control:

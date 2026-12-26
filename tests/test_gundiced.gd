@@ -43,6 +43,9 @@ func _run() -> void:
 	await _test_gates()
 	await _test_shotgun()
 	await _test_lasso()
+	_test_who_plays_with_what()
+	_test_sticks()
+	await _test_own_controls()
 	await _test_match_turn()
 	print("RESULT: %d failures" % _failures)
 	quit(1 if _failures > 0 else 0)
@@ -401,6 +404,108 @@ func _crate(b: Board, c: Vector2i) -> Crate:
 	crate.place(c)
 	b.props.add_child(crate)
 	return crate
+
+
+func _test_who_plays_with_what() -> void:
+	Controls.refresh([] as Array[int], true)
+	check(Controls.shared, "no gamepad: the keyboard is shared")
+	check(Controls.may_play(0, _key(KEY_W)) and Controls.may_play(1, _key(KEY_W)), "both play on it")
+	check(Controls.refresh([3] as Array[int]), "a new gamepad is noticed")
+	check(not Controls.shared and Controls.devices == [-1, 3], "one gamepad: player 2 has it, player 1 the keyboard")
+	check(not Controls.may_play(0, _pad(3, JOY_BUTTON_A)) and Controls.may_play(1, _pad(3, JOY_BUTTON_A)), "only its owner plays with it")
+	Controls.refresh([0, 3] as Array[int])
+	check(Controls.devices == [0, 3], "a second one goes to player 1; player 2 keeps theirs")
+	check(not Controls.may_play(0, _key(KEY_W)), "then nobody plays on the keyboard")
+	Controls.refresh([0] as Array[int])
+	check(Controls.devices == [0, -1], "unplugged: that player gets the keyboard")
+	check(not Controls.refresh([0] as Array[int]), "nothing changed, nothing reported")
+	Controls.swapped = true
+	Controls.refresh([0, 3] as Array[int], true)
+	check(Controls.devices == [3, 0], "swapped with two gamepads")
+	Controls.refresh([5] as Array[int], true)
+	check(Controls.devices == [5, -1], "swapped with one")
+	Controls.swapped = false
+	Controls.always_share = true
+	Controls.refresh([0, 3] as Array[int])
+	check(Controls.shared and Controls.may_play(0, _pad(3, JOY_BUTTON_A)), "always share: any gamepad plays")
+	Controls.always_share = false
+	Controls.refresh([] as Array[int], true)
+
+
+func _test_sticks() -> void:
+	check(Controls.read(_stick(JOY_AXIS_LEFT_X, 0.3)) == &"", "a small push does nothing")
+	check(Controls.read(_stick(JOY_AXIS_LEFT_X, 0.8)) == &"move_right", "a full push is one step")
+	check(Controls.read(_stick(JOY_AXIS_LEFT_X, 1.0)) == &"", "holding it doesn't repeat")
+	check(Controls.read(_stick(JOY_AXIS_LEFT_Y, 0.9)) == &"", "a diagonal isn't a second step")
+	Controls.read(_stick(JOY_AXIS_LEFT_X, 0.0))
+	check(Controls.read(_stick(JOY_AXIS_LEFT_Y, 1.0)) == &"", "not before it is back in the middle")
+	Controls.read(_stick(JOY_AXIS_LEFT_Y, 0.0))
+	check(Controls.read(_stick(JOY_AXIS_LEFT_Y, -1.0)) == &"move_up", "back in the middle it works again")
+	Controls.read(_stick(JOY_AXIS_LEFT_Y, 0.0))
+	check(Controls.read(_stick(JOY_AXIS_LEFT_Y, -1.0)) == &"move_up", "and again")
+	Controls.read(_stick(JOY_AXIS_LEFT_Y, 0.0))
+
+
+func _test_own_controls() -> void:
+	Match.level_path = "res://src/levels/saloon.tscn"
+	var m: Match = (load("res://src/match/match.tscn") as PackedScene).instantiate()
+	root.add_child(m)
+	Controls.refresh([0, 1] as Array[int], true)
+	var t := 0.0
+	while m.phase != Match.Phase.ACTIVE and t < 10.0:
+		await _wait(0.1)
+		t += 0.1
+	var p: Player = m.players[m.current]
+	await _press(_pad(1 - m.current, JOY_BUTTON_A))
+	await _press(_key(KEY_SPACE))
+	check(p.state == Player.State.IDLE, "out of turn, a gamepad and the keyboard do nothing")
+	await _press(_pad(m.current, JOY_BUTTON_A))
+	check(p.state == Player.State.AIMING, "the player's own gamepad works")
+	await _press(_pad(1 - m.current, JOY_BUTTON_START))
+	check(m._menu.visible, "either player can open the menu")
+	await _press(_pad(m.current, JOY_BUTTON_B))
+	check(not m._menu.visible and p.state == Player.State.AIMING, "closing it doesn't act in the duel")
+	await _press(_pad(m.current, JOY_BUTTON_B))
+	check(p.state == Player.State.IDLE, "after that the button acts again")
+	Controls.refresh([] as Array[int], true)
+	await _press(_key(KEY_SPACE))
+	check(p.state == Player.State.AIMING, "without gamepads the keyboard takes over mid-turn")
+	m.queue_free()
+	await process_frame
+
+
+func _press(event: InputEvent) -> void:
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await process_frame
+	var up := event.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	Input.flush_buffered_events()
+	await process_frame
+
+
+func _key(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = true
+	return e
+
+
+func _pad(device: int, button: JoyButton) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.device = device
+	e.button_index = button
+	e.pressed = true
+	return e
+
+
+func _stick(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis
+	e.axis_value = value
+	return e
 
 
 func _test_match_turn() -> void:
