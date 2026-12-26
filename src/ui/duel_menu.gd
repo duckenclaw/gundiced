@@ -4,6 +4,10 @@ extends CanvasLayer
 ## nobody can act while it is open.
 
 signal left
+## Online, the host can choose another level without losing the other player.
+signal pick_level
+
+var can_pick := false
 
 var _choices: PanelContainer
 var _options: OptionsPanel
@@ -31,6 +35,8 @@ func _ready() -> void:
 	Hud.button(col, "Options and keys", 320).pressed.connect(func() -> void:
 		_choices.hide()
 		_options.open())
+	if can_pick:
+		Hud.button(col, "Pick another level", 320).pressed.connect(func() -> void: pick_level.emit())
 	Hud.button(col, "Leave the duel", 320).pressed.connect(func() -> void: left.emit())
 	_options = OptionsPanel.new()
 	_options.hide()

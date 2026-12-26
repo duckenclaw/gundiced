@@ -28,6 +28,7 @@ Newest first. When a question is settled, move it to *Decisions* with the date a
 | Q13 | Should fire set off explosive barrels? | It doesn't now, as it doesn't harm crates. See [Explosive barrel](terrain/explosive-barrel.md). |
 | Q14 | Numbers of the shotgun and lasso | First guesses, not tried by two people yet. |
 | Q15 | With one gamepad, who gets it? | Player 2 for now; the options can swap. See [Turn loop](mechanics/turn-loop.md#controls). |
+| Q16 | A time limit for turns online? | None now: a player who walks away stops the duel. See [Online play](mechanics/online-play.md). |
 
 ## Decisions
 
@@ -40,7 +41,7 @@ Older entries come from the commit history; reasons are only given where they ar
 | 2026-12-26 | Levels are painted in the Godot editor instead of typed as text | Easier to design by hand, and room for many more pieces. See [Levels](levels/README.md#pieces) |
 | 2026-12-26 | Always two people; no computer opponent | The game is a duel between people |
 | 2026-12-26 | Same turns in every mode. With two gamepads, or a keyboard and a gamepad, each player has their own controls; otherwise they share the keyboard and the game says so | One set of rules to design levels for |
-| 2026-12-26 | Online: one player hosts, the other joins by Steam invite or by address. Not built yet | No server to run. Neither works in a browser, so the web build stays local |
+| 2026-12-26 | Online: one player hosts, the other joins by Steam invite or by address. Address is built, Steam not yet | No server to run. Neither works in a browser, so the web build stays local |
 | 2026-12-26 | First new pieces: shotgun, lasso, mud, mine-cart rails, explosive barrel, button and gate | Each one changes how a level is designed |
 | 2026-12-26 | More weapons, ground and obstacles, as a kit for designing levels | The author designs the levels |
 | 2026-12-26 | GDD split into one file per mechanic, weapon, piece of terrain and level; every number names its source | Easier to edit and query; `tools/gdd_check.gd` catches drift |

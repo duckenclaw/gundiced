@@ -36,6 +36,7 @@ func on_turn_started(player: Node) -> void:
 		return
 	if type == Type.GRENADE:
 		board.explode(cells[0], Vector2i.ZERO)
+	remove_from_group("hazard")  # gone now, not at the end of the frame
 	queue_free()
 
 

@@ -21,7 +21,7 @@ source:
   red: src/ui/hud.gd#RED
   ink: src/ui/hud.gd#INK
   fade_time: 'addons/core/scene_manager.gd#/fade_time: float = ([\d.]+)/'
-code: [src/ui/hud.gd, src/ui/main_menu.gd, src/ui/options_panel.gd, src/ui/duel_menu.gd]
+code: [src/ui/hud.gd, src/ui/main_menu.gd, src/ui/options_panel.gd, src/ui/duel_menu.gd, src/ui/online_panel.gd]
 status: prototype
 updated: 2026-12-26
 ---
@@ -53,9 +53,12 @@ Only the active player has one.
 | Blinking with a ring | What the aimed shot will spend |
 
 ## Menu
-Title, one button per [level](../levels/README.md), Options and keys, Quit, who plays with what, and every key of the devices in use, with both robots floating at the sides. Screens change with a fade.
+Title, one button per [level](../levels/README.md), Options and keys, Play online, Quit, who plays with what, and every key of the devices in use, with both robots floating at the sides. Screens change with a fade.
 
 In a duel, Menu opens Continue, Options and keys, and Leave the duel. Nothing can happen to a player while it is open.
+
+## Play online
+Host or join, wait for the other player, then the host picks a level. During the duel the panel of the player at this computer says "you". Rules: [Online play](../mechanics/online-play.md).
 
 ## Options
 - Volume and fullscreen.

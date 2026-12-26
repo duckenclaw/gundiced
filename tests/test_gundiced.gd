@@ -5,6 +5,7 @@ extends SceneTree
 ## Run: godot --headless --path . --script tests/test_gundiced.gd
 
 const TIME_LIMIT := 60
+const DICE := 1
 
 var _failures := 0
 var _actions := 0
@@ -450,6 +451,7 @@ func _test_own_controls() -> void:
 	Match.level_path = "res://src/levels/saloon.tscn"
 	var m: Match = (load("res://src/match/match.tscn") as PackedScene).instantiate()
 	root.add_child(m)
+	m._dice_rng.seed = DICE  # no ties, which could outlast the wait
 	Controls.refresh([0, 1] as Array[int], true)
 	var t := 0.0
 	while m.phase != Match.Phase.ACTIVE and t < 10.0:
@@ -512,6 +514,7 @@ func _test_match_turn() -> void:
 	Match.level_path = "res://src/levels/saloon.tscn"
 	var m: Match = (load("res://src/match/match.tscn") as PackedScene).instantiate()
 	root.add_child(m)
+	m._dice_rng.seed = DICE  # no ties, which could outlast the wait
 	var t := 0.0
 	while m.phase != Match.Phase.ACTIVE and t < 10.0:
 		await _wait(0.1)

@@ -19,6 +19,8 @@ const STICK_BACK := 0.4
 static var devices: Array[int] = [KEYBOARD, KEYBOARD]
 static var shared := true
 static var has_pads := false
+## The player on this side of an online duel, or -1. They play with whatever is there.
+static var online_player := -1
 ## Settings: share even with gamepads connected, and give player 1 the gamepad.
 static var always_share := false
 static var swapped := false
@@ -35,7 +37,7 @@ static var _tilted := {}  ## Vector2i(gamepad, stick) -> true while pushed
 static func refresh(pads: Array[int], anew := false) -> bool:
 	var before := [devices.duplicate(), shared]
 	has_pads = not pads.is_empty()
-	shared = always_share or pads.is_empty()
+	shared = online_player >= 0 or always_share or pads.is_empty()
 	var free := pads.duplicate()
 	for i in 2:
 		if shared or anew or not devices[i] in free:
@@ -55,6 +57,8 @@ static func refresh(pads: Array[int], anew := false) -> bool:
 
 
 static func may_play(player: int, event: InputEvent) -> bool:
+	if online_player >= 0:
+		return player == online_player
 	return shared or devices[player] == _device(event)
 
 
@@ -103,6 +107,8 @@ static func device_name(player: int) -> String:
 
 ## One or two lines on who plays with what.
 static func summary() -> String:
+	if online_player >= 0:
+		return "Online: you are player %d." % (online_player + 1)
 	if not shared:
 		return "Player 1: %s   ·   Player 2: %s" % [device_name(0), device_name(1)]
 	if always_share:

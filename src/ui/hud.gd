@@ -134,11 +134,22 @@ func refresh() -> void:
 func game_over(text: String, color: Color) -> void:
 	_over_title.text = text
 	_over_title.add_theme_color_override("font_color", color)
-	_over_keys.text = "%s  rematch      %s  menu" % [_both(&"rematch"), _both(&"menu")]
+	_over_keys.text = over_keys()
 	_over.visible = true
 	_over.modulate.a = 0.0
 	create_tween().tween_property(_over, "modulate:a", 1.0, 0.4)
 	_hint.text = ""
+
+
+## Under the result, in place of the keys.
+func over_note(text: String) -> void:
+	_over_keys.text = text
+
+
+## "R  rematch      Esc  menu"
+func over_keys(can_rematch := true) -> String:
+	var menu := "%s  menu" % _both(&"menu")
+	return "%s  rematch      %s" % [_both(&"rematch"), menu] if can_rematch else menu
 
 
 ## The key, the button, or both, depending on what is being played with.
@@ -275,9 +286,12 @@ class PlayerPanel extends Control:
 			title += "  ✕"
 		draw_string_outline(font, Vector2(x0, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Hud.INK)
 		draw_string(font, Vector2(x0, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col.lightened(0.25))
-		if not Controls.shared:
+		var note := Controls.device_name(player.index) if not Controls.shared else ""
+		if player.index == Controls.online_player:
+			note = "you"
+		if note != "":
 			var end := x0 + font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 10
-			draw_string(font, Vector2(end, 29), Controls.device_name(player.index), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Hud.CREAM, 0.6))
+			draw_string(font, Vector2(end, 29), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Hud.CREAM, 0.6))
 		# Weapon + ammo + shield
 		var wt := Weapons.texture(player.weapon)
 		var wk := 34.0 / maxf(wt.get_width(), wt.get_height())

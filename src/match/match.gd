@@ -41,10 +41,23 @@ var _menu: DuelMenu
 var _log_path: Array = []
 var _log_shots: Array = []
 var _last_color := Color.WHITE
+## Every roll that counts comes from here, so an online duel rolls the same on both sides.
+var _dice_rng := RandomNumberGenerator.new()
+## The Online autoload, during an online duel only.
+var _online: Node
+var _over_shown := false
+var _can_rematch := true
 
 
 func _ready() -> void:
 	randomize()
+	_dice_rng.randomize()
+	var online := get_node_or_null("/root/Online")
+	if online and online.in_duel:
+		_online = online
+		_dice_rng.seed = online.duel_seed
+		online.lost.connect(_on_connection_lost)
+		online.rematch_changed.connect(_on_rematch_changed)
 	board = (load(level_path) as PackedScene).instantiate()
 	add_child(board)
 
@@ -85,8 +98,10 @@ func _ready() -> void:
 	dice = DiceRoll.new()
 	dice_layer.add_child(dice)
 	_menu = DuelMenu.new()
+	_menu.can_pick = _online != null and _online.me == 0
+	_menu.pick_level.connect(func() -> void: _online.pick_again())
 	add_child(_menu)
-	_menu.left.connect(func() -> void: get_node("/root/SceneManager").change_scene("res://src/ui/main_menu.tscn"))
+	_menu.left.connect(_leave)
 	var settings := get_node_or_null("/root/GameSettings")
 	if settings:
 		settings.controls_changed.connect(_on_controls_changed)
@@ -113,17 +128,89 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_menu.open()
 	elif phase == Phase.OVER:
-		if event.is_action_pressed("rematch"):
-			get_node("/root/SceneManager").reload_current_scene()
+		if event.is_action_pressed("rematch") and _can_rematch:
+			if _online == null:
+				get_node("/root/SceneManager").reload_current_scene()
+			elif _over_shown:
+				_online.ask_rematch()
 	elif phase == Phase.ACTIVE and what != &"" and Controls.may_play(current, event):
 		if Controls.MOVES.has(what):
-			players[current].act(&"move", Controls.MOVES[what])
+			play(&"move", Controls.MOVES[what])
 		else:
-			players[current].act(what)
+			play(what)
+
+
+## An action of the player whose turn it is, on this computer.
+func play(what: StringName, dir := Vector2i.ZERO) -> void:
+	var p := players[current]
+	if phase != Phase.ACTIVE or not p.can_act():
+		return
+	if _online:
+		_online.send(what, dir, fingerprint())
+	p.act(what, dir)
+
+
+## The same, but it came from the other computer.
+func _play_theirs() -> void:
+	if current == _online.me or not players[current].can_act():
+		return
+	var action: Dictionary = _online.next_action()
+	if action.is_empty():
+		return
+	if action["check"] != fingerprint():
+		_online.out_of_step()
+		return
+	players[current].act(action["what"], action["dir"])
+
+
+## One number for everything on the board that matters to the rules.
+func fingerprint() -> int:
+	var parts: PackedStringArray = [str(current, " ", ap, _pending_bonus, _pending_penalty)]
+	for p in players:
+		parts.append(str(p.cell, p.state, p.weapon, " ", p.ammo, p.has_shield, p.shield_dir, p.facing))
+	var things: PackedStringArray = []
+	for group in ["occupant", "pickup"]:
+		for n in get_tree().get_nodes_in_group(group):
+			if not n.is_queued_for_deletion():
+				things.append(str(group, n.cell, n is Crate, n is ExplosiveBarrel))
+	for d: Door in get_tree().get_nodes_in_group("door"):
+		things.append(str("door", d.cell_a, d.cell_b, d.rotation_state))
+	for h: Hazard in get_tree().get_nodes_in_group("hazard"):
+		things.append(str("hazard", h.type, h.cells))
+	things.sort()
+	return "|".join(parts + things).hash()
+
+
+func _leave() -> void:
+	if _online:
+		_online.close()
+	get_node("/root/SceneManager").change_scene("res://src/ui/main_menu.tscn")
+
+
+func _on_connection_lost(reason: String) -> void:
+	_online = null
+	_menu.hide()
+	if phase != Phase.OVER:
+		phase = Phase.OVER
+		for p in players:
+			p.set_controllable(false)
+		hud.game_over("DUEL STOPPED", Hud.CREAM)
+	hud.over_note("%s\n%s" % [reason, hud.over_keys(false)])
+	_can_rematch = false
+
+
+func _on_rematch_changed() -> void:
+	if not _over_shown:
+		return
+	if _online.wants_rematch[_online.me]:
+		hud.over_note("Waiting for the other player...")
+	elif _online.wants_rematch[1 - _online.me]:
+		hud.over_note("The other player wants a rematch.\n" + hud.over_keys())
 
 
 func _on_controls_changed() -> void:
-	hud.notice(Controls.summary())
+	if _online == null:
+		hud.notice(Controls.summary())
 	hud.refresh()
 	_update_hint()
 
@@ -138,7 +225,7 @@ func _initial_roll() -> void:
 	while true:
 		var rolls := []
 		for p in players:
-			rolls.append(randi_range(1, 6))
+			rolls.append(_dice_rng.randi_range(1, 6))
 		await dice.roll(rolls, colors, labels)
 		var best: int = rolls.max()
 		if rolls.count(best) == 1:
@@ -181,7 +268,7 @@ func _start_turn() -> void:
 	if phase == Phase.OVER:
 		return
 
-	_turn_base = randi_range(1, 6)
+	_turn_base = _dice_rng.randi_range(1, 6)
 	_turn_bonus = _pending_bonus[current]
 	_turn_penalty = _pending_penalty[current]
 	_pending_bonus[current] = 0
@@ -283,17 +370,26 @@ func _on_died(_p: Player) -> void:
 	for pl in players:
 		pl.set_controllable(false)
 	await get_tree().create_timer(0.9).timeout
+	_over_shown = true
+	var stopped := not _can_rematch  # the other player left just now
 	if alive.is_empty():
 		hud.game_over("DRAW!", Hud.CREAM)
 	else:
 		var w: Player = alive[0]
 		hud.game_over("PLAYER %d WINS" % (w.index + 1), w.color)
+	if stopped:
+		hud.over_note("%s\n%s" % ["The other player left.", hud.over_keys(false)])
+	elif _online:
+		_on_rematch_changed()
 
 
 func _update_hint() -> void:
 	if phase != Phase.ACTIVE:
 		return
 	var p := players[current]
+	if _online and current != _online.me:
+		hud.hint("Waiting for player %d" % (current + 1))
+		return
 	var moves := Controls.move_keys(Controls.uses_pad(current))
 	hud.set_preview_cost(current, 1 if p.state == Player.State.AIMING else 0)
 	match p.state:
@@ -312,6 +408,8 @@ func _update_hint() -> void:
 
 
 func _process(_delta: float) -> void:
+	if phase == Phase.ACTIVE and _online:
+		_play_theirs()
 	# Cheap way to keep the hint in sync with aim/shield mode changes.
 	if phase == Phase.ACTIVE and Engine.get_process_frames() % 6 == 0:
 		_update_hint()

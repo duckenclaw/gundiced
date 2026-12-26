@@ -20,6 +20,7 @@ config/icon="res://assets/players/player1.png"
 
 EventBus="*res://addons/core/event_bus.gd"
 GameSettings="*res://src/globals/game_settings.gd"
+Online="*res://src/net/online.gd"
 SceneManager="*res://addons/core/scene_manager.gd"
 AudioManager="*res://addons/core/audio_manager.gd"
 SaveManager="*res://addons/core/save_manager.gd"

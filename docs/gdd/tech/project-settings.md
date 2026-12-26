@@ -31,6 +31,6 @@ What's set in `project.godot` and why.
 | `default_texture_filter` | Linear with mipmaps | Pixel art is shown smaller than drawn; see [Art pipeline](art-pipeline.md) |
 | `rendering_method` | `gl_compatibility`, also on mobile | Needed for web |
 | `[input]` | Ten actions | See [Input map](input-map.md) |
-| `[autoload]` | Seven | See [Architecture](architecture.md#autoloads) |
+| `[autoload]` | Eight | See [Architecture](architecture.md#autoloads) |
 
 Needs Godot 4.8 or newer.

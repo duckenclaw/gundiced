@@ -15,7 +15,7 @@ params:
   worst_ap: 0
 source:
   action_cost: 'src/board/board.gd#/MUD_COST if _mud\.has\(c\) else (\d+)/'
-  die_sides: 'src/match/match.gd#/_turn_base = randi_range\(1, (\d+)\)/'
+  die_sides: 'src/match/match.gd#/_turn_base = _dice_rng\.randi_range\(1, (\d+)\)/'
   bonus_ap: src/match/match.gd#BONUS_AP
   drain_ap: src/match/match.gd#DRAIN_AP
   average_ap: '= (1 + die_sides) / 2.0'

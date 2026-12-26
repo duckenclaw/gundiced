@@ -107,10 +107,15 @@ func set_controllable(v: bool) -> void:
 
 # --- Actions -------------------------------------------------------------------
 
+## Whether act() would do something now, rather than be dropped in the middle of a move.
+func can_act() -> bool:
+	return controllable and state != State.BUSY and state != State.DEAD
+
+
 ## Everything a player can do goes through here, wherever it comes from. The same
 ## calls in the same order, with the same rolls, always give the same duel.
 func act(what: StringName, dir := Vector2i.ZERO) -> void:
-	if not controllable:
+	if not can_act():
 		return
 	match state:
 		State.IDLE:

@@ -8,6 +8,9 @@ extends SettingsManager
 ## Someone's controls are different now: a gamepad came or went, or a setting changed.
 signal controls_changed
 
+## Where the last online duel was joined, to fill in next time.
+var last_address := ""
+
 const REBINDABLE: Array[String] = [
 	"move_up", "move_down", "move_left", "move_right",
 	"shoot", "shield", "cancel", "end_turn", "rematch",
@@ -31,6 +34,13 @@ func set_swapped(swapped: bool) -> void:
 	_hand_out(true)
 
 
+func set_online_player(player: int) -> void:
+	if Controls.online_player != player:
+		Controls.online_player = player
+		_hand_out(true)
+		controls_changed.emit()
+
+
 func _hand_out(anew := false) -> void:
 	if Controls.refresh(Input.get_connected_joypads(), anew):
 		controls_changed.emit()
@@ -42,6 +52,7 @@ func load_settings() -> void:
 	config.load(SETTINGS_PATH)
 	Controls.always_share = config.get_value("controls", "always_share", false)
 	Controls.swapped = config.get_value("controls", "swapped", false)
+	last_address = config.get_value("online", "last_address", "")
 
 
 func save_settings() -> void:
@@ -50,6 +61,7 @@ func save_settings() -> void:
 	config.load(SETTINGS_PATH)
 	config.set_value("controls", "always_share", Controls.always_share)
 	config.set_value("controls", "swapped", Controls.swapped)
+	config.set_value("online", "last_address", last_address)
 	config.save(SETTINGS_PATH)
 
 
