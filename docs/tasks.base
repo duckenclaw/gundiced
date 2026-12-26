@@ -1,0 +1,33 @@
+filters:
+  and:
+    - file.inFolder("docs/tasks")
+    - type == "task"
+views:
+  - type: table
+    name: Open
+    filters:
+      and:
+        - status != "done"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - priority
+      - area
+      - updated
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Done
+    filters:
+      and:
+        - status == "done"
+    order:
+      - file.name
+      - area
+      - updated
+    sort:
+      - property: updated
+        direction: DESC

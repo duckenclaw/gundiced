@@ -1,0 +1,9 @@
+{
+  "showRibbon": false,
+  "accentColor": "#009b4c",
+  "theme": "obsidian",
+  "cssTheme": "Pixeloid",
+  "interfaceFontFamily": "Pixeloid Mono",
+  "textFontFamily": "Helvetica",
+  "monospaceFontFamily": "Pixeloid Mono"
+}

@@ -1,0 +1,113 @@
+/* Pixeloid (MIT, duckenclaw), adapted for the Doppler vault:
+   #2e2e2e background, accent from appearance.json (#009b4c), square pixel edges. */
+body {
+	--font-pixel: 'Pixeloid Mono', monospace;
+	--accent-color: var(--color-accent);
+
+	--radius-s: 0px;
+	--radius-m: 0px;
+	--radius-l: 0px;
+	--radius-xl: 0px;
+	--input-radius: 0px;
+	--button-radius: 0px;
+	--clickable-icon-radius: 0px;
+	--tab-radius: 0px;
+	--tab-radius-active: 0px;
+	--modal-radius: 0px;
+	--checkbox-radius: 0px;
+	--toggle-radius: 0px;
+	--toggle-thumb-radius: 0px;
+	--slider-thumb-radius: 0px;
+	--scrollbar-radius: 0px;
+
+	--font-monospace-theme: var(--font-pixel);
+	--h1-font: var(--font-pixel);
+	--h2-font: var(--font-pixel);
+	--h3-font: var(--font-pixel);
+	--h4-font: var(--font-pixel);
+	--h5-font: var(--font-pixel);
+	--h6-font: var(--font-pixel);
+	--inline-title-font: var(--font-pixel);
+}
+
+.theme-dark {
+	--background-primary: #2e2e2e;
+	--background-primary-alt: #272727;
+	--background-secondary: #272727;
+	--background-secondary-alt: #222222;
+	--background-modifier-border: #474747;
+	--titlebar-background: #222222;
+	--titlebar-background-focused: #222222;
+	--tab-background-active: #2e2e2e;
+	--text-normal: #f2f2f2;
+	--text-on-accent: #ffffff;
+	--h1-color: var(--color-accent);
+	--h2-color: var(--color-accent);
+}
+
+.workspace-tab-header.is-active::before,
+.workspace-tab-header.is-active::after {
+	display: none;
+}
+
+/* Square-capped icons. Scoped to UI icons so diagrams, canvases and
+   drawings keep their own colours. */
+svg.svg-icon,
+svg.svg-icon * {
+	stroke-linecap: square;
+	stroke-linejoin: miter;
+}
+
+svg.svg-icon rect {
+	rx: 0;
+	ry: 0;
+}
+
+.clickable-icon:hover svg.svg-icon,
+.menu-item.selected svg.svg-icon,
+.workspace-tab-header:hover svg.svg-icon,
+.workspace-tab-header.is-active svg.svg-icon,
+.clickable-icon.is-active svg.svg-icon {
+	color: var(--color-accent);
+}
+
+/* Hard borders and offset shadows */
+.menu,
+.modal,
+.prompt,
+.suggestion-container,
+.popover.hover-popover {
+	border: 2px solid var(--color-accent);
+	box-shadow: 4px 4px 0 #000000;
+}
+
+.menu-separator {
+	border-bottom: 2px solid var(--color-accent);
+}
+
+button,
+input[type='text'],
+input[type='search'],
+.dropdown {
+	border: 2px solid var(--background-modifier-border);
+	box-shadow: none;
+	font-family: var(--font-pixel);
+}
+
+button:hover,
+input:focus,
+.dropdown:hover {
+	border-color: var(--color-accent);
+}
+
+.nav-file-title.is-active,
+.nav-folder-title.is-active {
+	background-color: var(--color-accent);
+	color: var(--text-on-accent);
+}
+
+.nav-file-title.is-active svg.svg-icon,
+.nav-folder-title.is-active svg.svg-icon {
+	color: var(--text-on-accent);
+	stroke: var(--text-on-accent) !important;
+}

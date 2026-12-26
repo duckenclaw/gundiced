@@ -1,0 +1,42 @@
+# Obsidian Bases view of docs/gdd/levels. Nested frontmatter is read through
+# formulas, so numbers stay in one place.
+filters:
+  and:
+    - file.inFolder("docs/gdd/levels")
+    - type == "level"
+formulas:
+  floor: note.stats.floor
+  spawn_distance: note.stats.spawn_distance
+  crates: note.stats.crates
+  doors: note.stats.doors
+  decor: note.stats.decor
+  pickups: note.stats.pickups
+  plates: note.stats.plates
+properties:
+  formula.floor:
+    displayName: Floor cells
+  formula.spawn_distance:
+    displayName: Between spawns
+  formula.crates:
+    displayName: Crates
+  formula.doors:
+    displayName: Doors
+  formula.decor:
+    displayName: Decor
+  formula.pickups:
+    displayName: Pickups
+  formula.plates:
+    displayName: Plates
+views:
+  - type: table
+    name: Levels
+    order:
+      - file.name
+      - formula.floor
+      - formula.spawn_distance
+      - formula.crates
+      - formula.doors
+      - formula.decor
+      - formula.pickups
+      - formula.plates
+      - status

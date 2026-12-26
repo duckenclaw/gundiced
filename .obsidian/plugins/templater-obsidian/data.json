@@ -1,0 +1,45 @@
+{
+  "data_version": 2,
+  "command_timeout": 5,
+  "templates_folder": "docs/gdd/_templates",
+  "templates_pairs": [],
+  "trigger_on_file_creation_mode": "folder",
+  "only_trigger_for_matching_files": false,
+  "auto_jump_to_cursor": false,
+  "jump_to_cursor_after_file_name": false,
+  "shell_path": "",
+  "user_scripts_folder": "",
+  "folder_templates": [
+    {
+      "folder": "docs/tasks",
+      "template": "docs/gdd/_templates/task.md"
+    },
+    {
+      "folder": "docs/gdd/mechanics",
+      "template": "docs/gdd/_templates/mechanic.md"
+    },
+    {
+      "folder": "docs/gdd/terrain",
+      "template": "docs/gdd/_templates/terrain.md"
+    },
+    {
+      "folder": "docs/gdd/weapons",
+      "template": "docs/gdd/_templates/weapon.md"
+    },
+    {
+      "folder": "docs/gdd/levels",
+      "template": "docs/gdd/_templates/level.md"
+    },
+    {
+      "folder": "docs/gdd/feel",
+      "template": "docs/gdd/_templates/feel.md"
+    }
+  ],
+  "file_templates": [],
+  "syntax_highlighting": true,
+  "syntax_highlighting_mobile": false,
+  "enabled_templates_hotkeys": [],
+  "startup_templates": [],
+  "intellisense_render": "1",
+  "ignore_folders_on_creation": []
+}
