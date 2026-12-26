@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script tests/test_online.gd
 ## This copy hosts and starts the other one itself.
 
-const DUELS := 3
+const DUELS := 5
 const TIME_LIMIT := 90.0
 const LEVELS: Array[String] = ["res://src/levels/templates/showcase.tscn", "res://src/levels/saloon.tscn", "res://src/levels/corral.tscn"]
 const ENDS := "user://test_online_%s.txt"
@@ -125,14 +125,23 @@ func _play_duels() -> PackedStringArray:
 	return ends
 
 
-## Special weapons for both, the same on both sides.
+## Close together and well armed, so duels are short. The same on both sides.
 func _arm(m: Match) -> void:
-	var kinds := RandomNumberGenerator.new()
-	kinds.seed = _online.duel_seed
+	var same := RandomNumberGenerator.new()
+	same.seed = _online.duel_seed
+	var free := m.board.floor_cells().filter(func(c: Vector2i) -> bool: return m.board.occupant_at(c) == null)
+	var a: Vector2i = free[same.randi() % free.size()]
+	var near := free.filter(func(c: Vector2i) -> bool: return c != a and absi(c.x - a.x) + absi(c.y - a.y) <= 4)
+	while near.is_empty():
+		a = free[same.randi() % free.size()]
+		near = free.filter(func(c: Vector2i) -> bool: return c != a and absi(c.x - a.x) + absi(c.y - a.y) <= 4)
+	m.players[0].place(a, Vector2i.RIGHT)
+	m.players[1].place(near[same.randi() % near.size()], Vector2i.LEFT)
 	for p in m.players:
-		p.weapon = kinds.randi_range(1, Weapons.Kind.size() - 1)
-		p.ammo = 6
-		p.has_shield = true
+		p.weapon = same.randi_range(1, Weapons.Kind.size() - 1)
+		p.ammo = 2 if p.weapon == Weapons.Kind.LASSO else -1
+		p.has_shield = same.randf() < 0.5
+	m.board.update_gates()
 
 
 func _random_action(p: Player, n: int) -> void:
