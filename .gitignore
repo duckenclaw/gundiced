@@ -2,7 +2,6 @@
 _ci/
 .DS_Store
 *.tmp
-builds/
 
 # Obsidian (vault = repo root). Shared config is committed; per-user state
 # and third-party plugin code are not: run tools/obsidian/install_plugins.sh
@@ -15,3 +14,12 @@ builds/
 .obsidian/plugins/obsidian-git/data.json
 .obsidian/plugins/obsidian-git/obsidian_askpass.sh
 .trash/
+
+# Exports (the folder stays, so Godot skips it)
+builds/*
+!builds/.gdignore
+
+# Local files
+CLAUDE.md
+.claude/
+.idea/

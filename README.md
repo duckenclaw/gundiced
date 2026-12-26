@@ -1,3 +1,11 @@
+<!-- brand:top -->
+![Gundiced: Roll for actions. One hit ends it.](.github/banner.png)
+
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-009b4c?labelColor=2e2e2e&logo=godotengine&logoColor=white) ![language GDScript](https://img.shields.io/badge/language-GDScript-009b4c?labelColor=2e2e2e) ![license MIT](https://img.shields.io/badge/license-MIT-009b4c?labelColor=2e2e2e)
+
+**[Play in the browser](https://sen.duckenclaw.eu/portfolio/gundiced)**
+<!-- /brand:top -->
+
 # Gundiced
 
 A turn-based, hot-seat grid duel for **Godot 4**. Two robot gunslingers face off;
@@ -149,3 +157,11 @@ empty their hands so the held weapon is drawn separately. Tiles and props were
 generated with Higgsfield using the characters as a style reference, and all
 sprites were snapped to their pixel grid with `tools/pixelsnap.py`. The other sound
 effects are synthesized by `tools/synth_sfx.py`.
+
+<!-- brand:end -->
+---
+
+<a href="https://sen.duckenclaw.eu"><img src=".github/duckclaw-icon.png" width="40" alt="DuckenClaw"></a>
+
+Made by [DuckenClaw](https://sen.duckenclaw.eu), game developer and designer. More projects in my [portfolio](https://sen.duckenclaw.eu/portfolio).
+<!-- /brand:end -->
