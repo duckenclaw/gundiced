@@ -46,12 +46,15 @@ func _ready() -> void:
 
 	var first: Button
 	for lvl in Match.LEVELS:
-		var b := Hud.button(col, lvl["name"], 320, 48)
+		var b := Hud.button(col, lvl["name"], 320, 44)
 		b.pressed.connect(_start.bind(lvl["path"]))
 		if first == null:
 			first = b
-	var options := Hud.button(col, "Options and keys", 320, 48)
-	var quit := Hud.button(col, "Quit", 320, 48)
+	var online: Button
+	if not OS.has_feature("web"):  # browsers can't open or reach a port
+		online = Hud.button(col, "Play online", 320, 44)
+	var options := Hud.button(col, "Options and keys", 320, 44)
+	var quit := Hud.button(col, "Quit", 320, 44)
 	quit.pressed.connect(get_tree().quit)
 	col.add_child(_spacer(6))
 	_who = Hud._label(col, 18, Hud.GOLD)
@@ -73,9 +76,25 @@ func _ready() -> void:
 		_menu.show()
 		_refresh_help()
 		options.grab_focus())
+	if online:
+		var panel := OnlinePanel.new()
+		panel.hide()
+		center.add_child(panel)
+		online.pressed.connect(func() -> void:
+			_menu.hide()
+			panel.open())
+		panel.closed.connect(func() -> void:
+			_menu.show()
+			online.grab_focus())
+		if get_node("/root/Online").connected:
+			# Back from a duel to pick another level.
+			_menu.hide()
+			panel.open.call_deferred()
 	get_node("/root/GameSettings").controls_changed.connect(_refresh_help)
 	_refresh_help()
-	first.grab_focus()
+	if _menu.visible:
+		first.grab_focus()
+	_process(0.0)
 
 
 ## Who plays with what, and every key of the devices in use.
