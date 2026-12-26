@@ -1,51 +1,21 @@
 @tool
 class_name Board
 extends Node2D
-## A level. Built from an ASCII `layout` (also previewed in the editor) and the
-## single source of truth for grid rules: walkability, pushing, doors, shot
-## tracing and explosions.
+## A level, and the single source of truth for grid rules: walkability, pushing,
+## doors, shot tracing and explosions.
 ##
-## Legend
-##   #  wall              .  plank floor        ,  sand floor
-##   (space) void
-##   1 2  player spawns (on default floor)
-##   B  crate             b barrel  c cactus  r rock  h hay  t trough
-##   +  bonus plate (+2 AP next turn)   -  drain plate (-1 AP for next player)
-##   S sniper  R rpg  M molotov  G grenade  D shield   (pickups)
-##   |  floor cell with a door on its LEFT edge, hinged at the top end
-##   !  same, hinged at the bottom end
-##   _  floor cell with a door on its TOP edge, hinged at the left end
-##   ~  same, hinged at the right end
-## Doors block only the edge they lie on and swing a quarter turn around the
-## hinge corner when pushed (see Door).
-## Props, pickups, plates, spawns and doors stand on `default_floor`.
+## A level is painted in the editor: select one of its layers (Floor, Marks,
+## Things, Doors) and pick from the palette in the TileMap panel. Pieces lists
+## what there is. When the duel starts, the board hides the paint and builds the
+## real thing from it.
 
 const TILE_PLANKS := preload("res://assets/tiles/floor_planks.png")
 const TILE_SAND := preload("res://assets/tiles/floor_sand.png")
 const TILE_WALL := preload("res://assets/tiles/wall.png")
-const OBSTACLES := {
-	"b": "res://assets/props/barrel.png",
-	"c": "res://assets/props/cactus.png",
-	"r": "res://assets/props/rock.png",
-	"h": "res://assets/props/hay.png",
-	"t": "res://assets/props/trough.png",
-}
-const PICKUPS := {
-	"S": Weapons.Kind.SNIPER, "R": Weapons.Kind.RPG, "M": Weapons.Kind.MOLOTOV,
-	"G": Weapons.Kind.GRENADE, "D": Pickup.SHIELD,
-}
 enum Src { PLANKS, SAND, WALL }
 const ATLAS_SPAN := 4
 
 @export var level_name := "Untitled"
-@export_enum("Planks", "Sand") var default_floor := 0:
-	set(v):
-		default_floor = v
-		_rebuild_if_ready()
-@export_multiline var layout := "":
-	set(v):
-		layout = v
-		_rebuild_if_ready()
 
 var floor_layer: TileMapLayer
 var wall_layer: TileMapLayer
@@ -56,29 +26,39 @@ var ghost: TurnGhost  ## replay of the previous player's turn
 var spawns: Array[Vector2i] = []
 var _walls := {}
 var _floors := {}
-var _built := false
 
 
 func _ready() -> void:
-	_build()
-
-
-func _rebuild_if_ready() -> void:
-	if is_inside_tree():
+	if not Engine.is_editor_hint():
 		_build()
 
 
+func _get_configuration_warnings() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var painted := Pieces.painted(self)
+	for piece in ["spawn-1", "spawn-2"]:
+		var count: int = painted.get(piece, []).size()
+		if count != 1:
+			out.append("Paint %s exactly once (now %d)." % [piece, count])
+	var ground_cells: Array = painted.get("planks", []) + painted.get("sand", [])
+	for piece: String in painted:
+		if Pieces.DATA[piece]["layer"] == "Floor":
+			continue
+		for c: Vector2i in painted[piece]:
+			if c not in ground_cells:
+				out.append("%s at %s has no floor under it." % [piece, c])
+	return out
+
+
 func _build() -> void:
-	for c in get_children():
-		remove_child(c)
-		c.queue_free()
-	_walls.clear()
-	_floors.clear()
-	spawns.clear()
+	var painted := Pieces.painted(self)
+	for layer in get_children():
+		if layer is TileMapLayer:
+			layer.visible = false
 
 	var ts := _make_tileset()
 	floor_layer = TileMapLayer.new()
-	floor_layer.name = "Floor"
+	floor_layer.name = "FloorArt"
 	floor_layer.tile_set = ts
 	add_child(floor_layer)
 	var shadow := WallShadow.new()
@@ -94,7 +74,7 @@ func _build() -> void:
 	ghost.name = "TurnGhost"
 	add_child(ghost)
 	wall_layer = TileMapLayer.new()
-	wall_layer.name = "Walls"
+	wall_layer.name = "WallArt"
 	wall_layer.tile_set = ts
 	add_child(wall_layer)
 	props = Node2D.new()
@@ -106,63 +86,50 @@ func _build() -> void:
 	overlay.board = self
 	add_child(overlay)
 
-	var rows := layout.split("\n")
-	var spawn_map := {}
-	for y in rows.size():
-		var row: String = rows[y]
-		for x in row.length():
-			_build_cell(Vector2i(x, y), row[x], spawn_map)
-	var keys := spawn_map.keys()
-	keys.sort()
-	for k in keys:
-		spawns.append(spawn_map[k])
-	_built = true
+	# In the order of the table, so every copy of the game builds the same board.
+	for piece: String in Pieces.DATA:
+		for c: Vector2i in painted.get(piece, []):
+			_build_piece(piece, c)
 	grid_lines.queue_redraw()
 	shadow.queue_redraw()
 
 
-func _build_cell(c: Vector2i, ch: String, spawn_map: Dictionary) -> void:
-	match ch:
-		" ":
-			return
-		"#":
+func _build_piece(piece: String, c: Vector2i) -> void:
+	match piece:
+		"planks":
+			_set_floor(c, Src.PLANKS)
+		"sand":
+			_set_floor(c, Src.SAND)
+		"wall":
 			_walls[c] = true
 			wall_layer.set_cell(c, Src.WALL, _atlas(c))
-			return
-		".":
-			_set_floor(c, Src.PLANKS)
-			return
-		",":
-			_set_floor(c, Src.SAND)
-			return
-	_set_floor(c, Src.PLANKS if default_floor == 0 else Src.SAND)
-	if ch == "1" or ch == "2" or ch == "3" or ch == "4":
-		spawn_map[ch] = c
-	elif ch == "B":
-		var crate := Crate.new()
-		crate.place(c)
-		props.add_child(crate)
-	elif OBSTACLES.has(ch):
-		var o := Obstacle.new()
-		o.texture = load(OBSTACLES[ch])
-		o.place(c)
-		props.add_child(o)
-	elif PICKUPS.has(ch):
-		var p := Pickup.new()
-		p.kind = PICKUPS[ch]
-		p.place(c)
-		ground.add_child(p)
-	elif ch == "+" or ch == "-":
-		var s := SpecialCell.new()
-		s.effect = SpecialCell.Effect.AP_BONUS if ch == "+" else SpecialCell.Effect.AP_DRAIN
-		s.place(c)
-		ground.add_child(s)
-	elif ch in ["|", "!", "_", "~"]:
-		var d := Door.new()
-		d.setup(c, ch == "|" or ch == "!", ch == "!" or ch == "~")
-		props.add_child(d)
-	else:
-		push_warning("Board '%s': unknown layout char '%s' at %s" % [level_name, ch, c])
+		"spawn-1", "spawn-2":
+			spawns.append(c)
+		"crate":
+			var crate := Crate.new()
+			crate.place(c)
+			props.add_child(crate)
+		"bonus-plate", "drain-plate":
+			var s := SpecialCell.new()
+			s.effect = SpecialCell.Effect.AP_BONUS if piece == "bonus-plate" else SpecialCell.Effect.AP_DRAIN
+			s.place(c)
+			ground.add_child(s)
+		_:
+			var data: Dictionary = Pieces.DATA[piece]
+			if piece in Pieces.DECOR:
+				var o := Obstacle.new()
+				o.texture = load(data["tex"])
+				o.place(c)
+				props.add_child(o)
+			elif Pieces.PICKUPS.has(piece):
+				var p := Pickup.new()
+				p.kind = Pieces.PICKUPS[piece]
+				p.place(c)
+				ground.add_child(p)
+			elif data["layer"] == "Doors":
+				var d := Door.new()
+				d.setup(c, data["edge"] == Vector2i.LEFT, data["hinge"] in [Vector2i.DOWN, Vector2i.RIGHT])
+				props.add_child(d)
 
 
 func _set_floor(c: Vector2i, src: int) -> void:

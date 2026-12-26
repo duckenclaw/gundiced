@@ -35,7 +35,7 @@ One open sandy street without inner walls or doors. Long lines everywhere; crate
 
 ## Map
 
-Characters are explained in [Levels](README.md#layout-characters).
+The letters are explained in [Levels](README.md#pieces).
 
 <!-- gdd:map main_street -->
 
@@ -59,15 +59,15 @@ Characters are explained in [Levels](README.md#layout-characters).
 
 | Number | Value | What it does | Where it lives |
 |---|---|---|---|
-| `width` | 20 | Columns, with the outer wall | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `height` | 11 | Rows, with the outer wall | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `floor` | 162 | Cells that aren’t wall | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `spawn_distance` | 25 | Columns plus rows between the spawns | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `crates` | 10 | Crates | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `doors` | 0 | Doors | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `decor` | 14 | Pieces of decor | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `pickups` | 4 | Pickups | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
-| `plates` | 2 | Plates | [main_street.tscn](../../../src/levels/main_street.tscn), counted in `layout` |
+| `width` | 20 | Columns, with the outer wall | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `height` | 11 | Rows, with the outer wall | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `floor` | 162 | Cells that aren’t wall | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `spawn_distance` | 25 | Columns plus rows between the spawns | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `crates` | 10 | Crates | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `doors` | 0 | Doors | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `decor` | 14 | Pieces of decor | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `pickups` | 4 | Pickups | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
+| `plates` | 2 | Plates | [main_street.tscn](../../../src/levels/main_street.tscn), counted in the painted level |
 
 ## What’s in it
 
@@ -81,9 +81,9 @@ Characters are explained in [Levels](README.md#layout-characters).
 | Rock | 4 | 14, 2 · 5, 5 · 14, 5 · 5, 8 |
 | Hay | 2 | 13, 4 · 6, 6 |
 | Trough | 2 | 18, 1 · 1, 9 |
-| Bonus Plate | 2 | 2, 5 · 17, 5 |
 | Molotov | 2 | 10, 4 · 9, 6 |
 | Shield | 2 | 18, 4 · 1, 6 |
+| Bonus Plate | 2 | 2, 5 · 17, 5 |
 
 <!-- /gdd -->
 

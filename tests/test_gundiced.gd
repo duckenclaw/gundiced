@@ -42,7 +42,7 @@ func _wait(t: float) -> void:
 
 func _board(layout: String) -> Board:
 	var b := Board.new()
-	b.layout = layout
+	LevelText.paint(b, layout)
 	root.add_child(b)
 	await process_frame
 	return b

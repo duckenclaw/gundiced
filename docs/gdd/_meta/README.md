@@ -49,7 +49,7 @@ The GDD is plain Markdown with standard `[text](path.md)` links, so it reads the
 godot --headless --path . --script tools/gdd_check.gd -- --write
 ```
 
-Without `-- --write` it only reports differences, and exits with 1 if there are any. GitHub runs that check on every push. It covers the frontmatter, table rows that start with a `` `key` ``, and the tables between `<!-- gdd:… -->` markers, which are generated from the level layouts and the input map. Don't edit those by hand.
+Without `-- --write` it only reports differences, and exits with 1 if there are any. GitHub runs that check on every push. It covers the frontmatter, table rows that start with a `` `key` ``, and the tables between `<!-- gdd:… -->` markers, which are generated from the painted levels and the input map. Don't edit those by hand.
 
 | Number lives in | Write the source as |
 |---|---|
@@ -57,7 +57,7 @@ Without `-- --write` it only reports differences, and exits with 1 if there are 
 | An entry in a constant dictionary or array | `src/entities/weapons.gd#DATA.SNIPER.ammo` |
 | A constant of an inner class | `src/ui/hud.gd#PlayerPanel.W` |
 | The number of entries | `src/match/match.gd#LEVELS.size` |
-| A level's layout | `src/levels/corral.tscn#level:crates` |
+| Something painted in a level | `src/levels/corral.tscn#level:crates` |
 | Project settings | `project.godot#display/window/size/viewport_width` |
 | Only a literal in the code | `'src/…/file.gd#/regex with one (group)/'` |
 | Nowhere: it follows from others on the page | `'= die_sides + bonus_ap'` |

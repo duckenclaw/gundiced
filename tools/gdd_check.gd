@@ -14,7 +14,7 @@ extends SceneTree
 ##   src/entities/weapons.gd#DATA.SNIPER.ammo        entry of a dictionary or array; enum names work as keys
 ##   src/ui/hud.gd#PlayerPanel.W                     constant of an inner class
 ##   src/match/match.gd#LEVELS.size                  number of entries
-##   src/levels/corral.tscn#level:crates             counted in the level's layout
+##   src/levels/corral.tscn#level:crates             counted in the painted level
 ##   project.godot#display/window/size/viewport_width   project setting
 ##   'src/match/match.gd#/ap -= (\d+)/'              first group of a regex, for literals in code
 ##   '= die_sides + bonus_ap'                        worked out from other numbers on the page
@@ -22,26 +22,26 @@ extends SceneTree
 ## Table rows that start with a `key` from the page have the value in their second cell; it is checked
 ## too. Text between <!-- gdd:... --> and <!-- /gdd --> is generated.
 ##
-## Nothing is added to the tree, so no game code runs.
+## Nothing is added to the tree, so no duel starts.
 
 const DOCS := "res://docs/gdd"
 const SECTIONS := ["params", "stats"]
 const LEVELS := "res://src/levels"
-## Layout characters, as in the legend in src/board/board.gd. Page id -> characters.
-const THINGS := {
-	"crate": "B", "door": "|!_~", "barrel": "b", "cactus": "c", "rock": "r", "hay": "h", "trough": "t",
-	"bonus-plate": "+", "drain-plate": "-",
-	"sniper": "S", "rpg": "R", "molotov": "M", "grenade": "G", "shield": "D",
+## Groups of pieces a level page counts. The pieces are in src/board/pieces.gd.
+const TOTALS := {
+	"crates": ["crate"], "doors": ["door"], "decor": Pieces.DECOR,
+	"pickups": ["sniper", "rpg", "molotov", "grenade", "shield"], "plates": ["bonus-plate", "drain-plate"],
 }
-const TOTALS := {"crates": "B", "doors": "|!_~", "decor": "bcrht", "pickups": "SRMGD", "plates": "+-"}
 
 var _write := false
 var _checked := 0
 var _written := 0
 var _problems: PackedStringArray = []
 var _scenes: Dictionary = {}
-## Level id -> rows of its layout
+## Level id -> the cells of everything painted in it, by GDD page
 var _levels: Dictionary = {}
+## Level id -> its map, one letter per cell
+var _maps: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -152,7 +152,7 @@ func _from_scene(file: String, what: String) -> Variant:
 	if root == null:
 		return null
 	if what.begins_with("level:"):
-		return _measure(_levels.get(file.get_file().get_basename(), PackedStringArray()), what.substr(6))
+		return _measure(file.get_file().get_basename(), what.substr(6))
 	var colon := what.find(":")
 	var node := root.get_node_or_null(what.substr(0, colon))
 	if node == null:
@@ -269,55 +269,68 @@ func _check_generated(text: String, page: String) -> String:
 
 # --- levels ---
 
-## Reads every level's layout, straight from its scene.
+## Reads what is painted in every level, straight from its scene.
 func _read_levels() -> void:
 	for file in DirAccess.get_files_at(LEVELS):
-		if file.ends_with(".tscn"):
-			var root := _scene((LEVELS + "/" + file).trim_prefix("res://"))
-			_levels[file.get_basename()] = (root.get("layout") as String).split("\n")
+		if not file.ends_with(".tscn"):
+			continue
+		var root := _scene((LEVELS + "/" + file).trim_prefix("res://"))
+		var painted := Pieces.painted(root)
+		var cells := {}
+		for piece: String in Pieces.DATA:
+			if painted.has(piece):
+				cells[Pieces.page(piece)] = cells.get(Pieces.page(piece), []) + painted[piece]
+		_levels[file.get_basename()] = cells
+		_maps[file.get_basename()] = LevelText.read(root)
 
 
-func _measure(rows: PackedStringArray, what: String) -> Variant:
-	if rows.is_empty():
+func _measure(level: String, what: String) -> Variant:
+	if not _levels.has(level):
 		return null
 	match what:
-		"width": return Array(rows).map(func(row: String) -> int: return row.length()).max()
-		"height": return rows.size()
-		"floor": return _cells(rows, "").size()
+		"width": return Array(_maps[level]).map(func(row: String) -> int: return row.length()).max()
+		"height": return _maps[level].size()
+		"floor": return _cells(level, ["planks", "sand"]).size()
 		"spawn_distance":
-			var a: Vector2i = _cells(rows, "1")[0]
-			var b: Vector2i = _cells(rows, "2")[0]
+			var a: Vector2i = _cells(level, ["spawn-1"])[0]
+			var b: Vector2i = _cells(level, ["spawn-2"])[0]
 			return absi(a.x - b.x) + absi(a.y - b.y)
-	return _cells(rows, TOTALS[what]).size() if TOTALS.has(what) else null
+	return _cells(level, TOTALS[what]).size() if TOTALS.has(what) else null
 
 
-## Cells holding any of `chars`; every floor cell if it is empty.
-func _cells(rows: PackedStringArray, chars: String) -> Array[Vector2i]:
+## Cells of everything counted under `pages`, top left first.
+func _cells(level: String, pages: Array) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for y in rows.size():
-		for x in rows[y].length():
-			var c := rows[y][x]
-			if (chars == "" and c != "#" and c != " ") or (chars != "" and chars.contains(c)):
-				out.append(Vector2i(x, y))
+	for page: String in pages:
+		out.append_array(_levels[level].get(page, []))
+	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	return out
 
 
 func _generate(kind: String, what: String) -> String:
 	var out := ""
 	match kind:
-		"map":  # a level's layout
-			out = "```text\n%s\n```\n" % "\n".join(_levels[what])
+		"map":  # a level, one letter per cell
+			out = "```text\n%s\n```\n" % "\n".join(_maps[what])
 		"contents":  # everything in a level
 			out = "| What | Count | Cells (column, row) |\n|---|---|---|\n"
-			for thing: String in THINGS:
-				var cells := _cells(_levels[what], THINGS[thing])
-				if not cells.is_empty():
+			for thing: String in _levels[what]:
+				var cells := _cells(what, [thing])
+				if thing not in ["planks", "sand", "wall", "spawn-1", "spawn-2"]:
 					out += "| %s | %d | %s |\n" % ["RPG" if thing == "rpg" else thing.capitalize(), cells.size(), _list(cells)]
 		"where":  # every level something stands in
 			out = "| Level | Count | Cells (column, row) |\n|---|---|---|\n"
 			for level: String in _levels:
-				var cells := _cells(_levels[level], THINGS[what])
+				var cells := _cells(level, [what])
 				out += "| [%s](../levels/%s.md) | %d | %s |\n" % [level.capitalize(), level.replace("_", "-"), cells.size(), _list(cells)]
+		"pieces":  # the palette, by layer
+			out = "| Layer | Pieces, with their letter on the maps |\n|---|---|\n"
+			for layer: String in Pieces.LAYERS:
+				var on_it: PackedStringArray = []
+				for piece: String in Pieces.DATA:
+					if Pieces.DATA[piece]["layer"] == layer:
+						on_it.append("%s `%s`" % [piece, Pieces.DATA[piece]["char"].replace("|", "\\|")])
+				out += "| %s | %s |\n" % [layer, ", ".join(on_it)]
 		"keys":  # the project's own input actions
 			out = "| Action | Keys |\n|---|---|\n"
 			for property in ProjectSettings.get_property_list():

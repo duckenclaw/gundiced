@@ -30,7 +30,7 @@ It describes the game **as it is built**. The hub has no tuning numbers, so they
 
 **Genre:** Turn-based tactics / local versus
 **Engine:** Godot 4 (GL Compatibility)
-**Platforms:** Web; others TBD ([Q7](gdd/decisions.md))
+**Platforms:** Web (local play) and desktop
 **Audience:** TBD
 **References:** TBD
 **Pillars** *(read from the current design; to be confirmed, [Q9](gdd/decisions.md))*
@@ -148,7 +148,9 @@ All are open from the start. Nothing is unlocked or saved between duels.
 
 **Not there yet:** a level with a drain plate, an options screen, music, gamepad.
 
-**Not planned so far:** computer opponent, online play, story.
+**Decided, not built:** own controls for each player, online play by Steam invite or address ([decisions](gdd/decisions.md)).
+
+**Not planned:** computer opponent, story.
 
 ---
 
