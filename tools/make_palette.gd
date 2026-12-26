@@ -20,14 +20,15 @@ func _initialize() -> void:
 		sheet.blend_rect(tile, Rect2i(0, 0, CELL, CELL), data["tile"] * CELL)
 	sheet.save_png(SHEET)
 	print("palette: %d pieces" % Pieces.DATA.size())
-	if not ResourceLoader.exists(SHEET):
+	var imported: Texture2D = load(SHEET) if ResourceLoader.exists(SHEET) else null
+	if imported == null or Vector2i(imported.get_size()) != sheet.get_size():
 		print("Now run an import, then this again to make the tile set.")
 		quit()
 		return
 
 	var source := TileSetAtlasSource.new()
 	source.resource_name = "Pieces"
-	source.texture = load(SHEET)
+	source.texture = imported
 	source.texture_region_size = Vector2i(CELL, CELL)
 	var tiles := TileSet.new()
 	tiles.tile_size = Vector2i(CELL, CELL)
@@ -50,6 +51,8 @@ func _picture(data: Dictionary) -> Image:
 		return tile
 	var k: float = data["box"] / float(maxi(picture.get_width(), picture.get_height()))
 	picture.resize(roundi(picture.get_width() * k), roundi(picture.get_height() * k), Image.INTERPOLATE_LANCZOS)
+	for i in Grid.DIRS.find(data.get("dir", Vector2i.RIGHT)):
+		picture.rotate_90(CLOCKWISE)
 	tile.blit_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), (Vector2i(CELL, CELL) - picture.get_size()) / 2)
 	return tile
 

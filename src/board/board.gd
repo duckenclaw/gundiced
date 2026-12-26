@@ -14,6 +14,8 @@ const TILE_SAND := preload("res://assets/tiles/floor_sand.png")
 const TILE_WALL := preload("res://assets/tiles/wall.png")
 enum Src { PLANKS, SAND, WALL }
 const ATLAS_SPAN := 4
+## AP it takes to walk onto mud. Anywhere else it is 1.
+const MUD_COST := 2
 
 @export var level_name := "Untitled"
 
@@ -26,11 +28,21 @@ var ghost: TurnGhost  ## replay of the previous player's turn
 var spawns: Array[Vector2i] = []
 var _walls := {}
 var _floors := {}
+var _mud := {}
+var _rails := {}  ## cell -> direction
+var _buttons := {}  ## gate piece -> cells of its buttons
+var _gates := {}  ## gate piece -> gates
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint():
-		_build()
+	if Engine.is_editor_hint():
+		return
+	if get_tree().current_scene == self:
+		# Run on its own with F6: play a duel on it.
+		Match.level_path = scene_file_path
+		get_tree().change_scene_to_file.call_deferred("res://src/match/match.tscn")
+		return
+	_build()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -92,6 +104,7 @@ func _build() -> void:
 			_build_piece(piece, c)
 	grid_lines.queue_redraw()
 	shadow.queue_redraw()
+	update_gates()
 
 
 func _build_piece(piece: String, c: Vector2i) -> void:
@@ -109,6 +122,27 @@ func _build_piece(piece: String, c: Vector2i) -> void:
 			var crate := Crate.new()
 			crate.place(c)
 			props.add_child(crate)
+		"explosive-barrel":
+			var barrel := ExplosiveBarrel.new()
+			barrel.board = self
+			barrel.place(c)
+			props.add_child(barrel)
+		"mud":
+			_mud[c] = true
+			_build_mark(piece, c)
+		"rail-right", "rail-down", "rail-left", "rail-up":
+			_rails[c] = Pieces.DATA[piece]["dir"]
+			_build_mark(piece, c)
+		"button-red", "button-green", "button-purple":
+			var opens: String = Pieces.DATA[piece]["opens"]
+			_buttons[opens] = _buttons.get(opens, []) + [c]
+			_build_mark(piece, c)
+		"gate-red", "gate-green", "gate-purple":
+			var gate := Gate.new()
+			gate.texture = load(Pieces.DATA[piece]["tex"])
+			gate.place(c)
+			props.add_child(gate)
+			_gates[piece] = _gates.get(piece, []) + [gate]
 		"bonus-plate", "drain-plate":
 			var s := SpecialCell.new()
 			s.effect = SpecialCell.Effect.AP_BONUS if piece == "bonus-plate" else SpecialCell.Effect.AP_DRAIN
@@ -130,6 +164,14 @@ func _build_piece(piece: String, c: Vector2i) -> void:
 				var d := Door.new()
 				d.setup(c, data["edge"] == Vector2i.LEFT, data["hinge"] in [Vector2i.DOWN, Vector2i.RIGHT])
 				props.add_child(d)
+
+
+## Something flat that only has to be seen.
+func _build_mark(piece: String, c: Vector2i) -> void:
+	var data: Dictionary = Pieces.DATA[piece]
+	var sprite := Props.make_sprite(ground, load(data["tex"]), data["box"], false)
+	sprite.position = Grid.to_world(c)
+	sprite.rotation = Vector2(data.get("dir", Vector2i.RIGHT)).angle()
 
 
 func _set_floor(c: Vector2i, src: int) -> void:
@@ -232,7 +274,45 @@ func is_deadly(c: Vector2i) -> bool:
 	return false
 
 
+## AP it takes to walk onto `c`.
+func move_cost(c: Vector2i) -> int:
+	return MUD_COST if _mud.has(c) else 1
+
+
 # --- Movement ------------------------------------------------------------------
+
+## Opens gates whose button has something on it and closes the others. Call it
+## whenever something has moved or broken.
+func update_gates() -> void:
+	for piece: String in _gates:
+		var pressed: bool = _buttons.get(piece, []).any(func(c: Vector2i) -> bool: return occupant_at(c) != null)
+		for gate: Gate in _gates[piece]:
+			gate.set_open(pressed or (gate.is_open and occupant_at(gate.cell) != null))
+
+
+## Everything on a rail that can be moved rides one cell along, if there is room.
+## Whoever is in front goes first, so a full row moves together. Returns true if anything moved.
+func run_rails() -> bool:
+	var moved := []
+	var again := true
+	while again:
+		again = false
+		for c: Vector2i in _rails:
+			var rider := occupant_at(c)
+			var to: Vector2i = c + _rails[c]
+			if rider == null or rider in moved or not (rider is Crate or rider is Player):
+				continue
+			if not is_open_floor(to) or door_between(c, to):
+				continue
+			moved.append(rider)
+			again = true
+			if rider is Player:
+				rider.carry([to] as Array[Vector2i])
+			else:
+				rider.slide_to(to)
+	update_gates()
+	return not moved.is_empty()
+
 
 ## Can `crate` (and the chain behind it) move one cell along `dir`? Does not move.
 func can_push(crate: Crate, dir: Vector2i) -> bool:

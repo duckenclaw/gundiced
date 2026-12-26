@@ -1,7 +1,7 @@
 class_name Match
 extends Node2D
 ## Runs a duel: loads a level, spawns players, and owns the turn loop
-##   contested roll -> [hazards -> roll D6 -> banner -> active turn] -> next player
+##   contested roll -> [hazards -> rails -> roll D6 -> banner -> active turn] -> next player
 ## AP lives here; players only report `action_performed`, so any new action
 ## type plugs into the loop by emitting it.
 
@@ -150,6 +150,12 @@ func _start_turn() -> void:
 		await get_tree().create_timer(0.8).timeout
 	if phase == Phase.OVER:
 		return
+	board.update_gates()
+	if board.run_rails():
+		Sfx.named("door", 0.6)
+		await get_tree().create_timer(0.3).timeout
+	if phase == Phase.OVER:
+		return
 
 	_turn_base = randi_range(1, 6)
 	_turn_bonus = _pending_bonus[current]
@@ -175,15 +181,17 @@ func _start_turn() -> void:
 		_end_turn()
 		return
 	phase = Phase.ACTIVE
+	p.points = ap
 	p.set_controllable(true)
 	_update_hint()
 
 
-func _on_action() -> void:
+func _on_action(cost: int) -> void:
 	if phase != Phase.ACTIVE:
 		return
 	board.ghost.fade()
-	ap -= 1
+	ap -= cost
+	players[current].points = ap
 	hud.set_ap(current, ap, _turn_base, _turn_bonus, _turn_penalty)
 	_update_hint()
 	if ap <= 0:

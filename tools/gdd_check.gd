@@ -30,7 +30,7 @@ const LEVELS := "res://src/levels"
 ## Groups of pieces a level page counts. The pieces are in src/board/pieces.gd.
 const TOTALS := {
 	"crates": ["crate"], "doors": ["door"], "decor": Pieces.DECOR,
-	"pickups": ["sniper", "rpg", "molotov", "grenade", "shield"], "plates": ["bonus-plate", "drain-plate"],
+	"pickups": ["sniper", "rpg", "molotov", "grenade", "shield", "shotgun", "lasso"], "plates": ["bonus-plate", "drain-plate"],
 }
 
 var _write := false

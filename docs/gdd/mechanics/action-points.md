@@ -14,7 +14,7 @@ params:
   best_ap: 8
   worst_ap: 0
 source:
-  action_cost: 'src/match/match.gd#/func _on_action.*?ap -= (\d+)/'
+  action_cost: 'src/board/board.gd#/MUD_COST if _mud\.has\(c\) else (\d+)/'
   die_sides: 'src/match/match.gd#/_turn_base = randi_range\(1, (\d+)\)/'
   bonus_ap: src/match/match.gd#BONUS_AP
   drain_ap: src/match/match.gd#DRAIN_AP
@@ -36,7 +36,7 @@ Action points (AP) are the only thing a player spends. The roll sets how many; w
 
 | Action | Costs AP |
 |---|---|
-| [Move](movement-and-pushing.md), also when it pushes a crate or a door | yes |
+| [Move](movement-and-pushing.md), also when it pushes a crate or a door | yes; more onto [mud](../terrain/mud.md) |
 | [Fire or throw](aiming-and-firing.md) | yes |
 | Enter or leave aim, change direction | free |
 | [Turn the shield](../weapons/shield.md) | free |
@@ -51,7 +51,7 @@ Action points (AP) are the only thing a player spends. The roll sets how many; w
 
 | Number | Value | What it does | Where it lives |
 |---|---|---|---|
-| `action_cost` | 1 | AP one action costs | [match.gd](../../../src/match/match.gd), literal in the code |
+| `action_cost` | 1 | AP one action costs, except walking onto mud | [board.gd](../../../src/board/board.gd), literal in the code |
 | `die_sides` | 6 | Most a roll can give | [match.gd](../../../src/match/match.gd), literal in the code |
 | `bonus_ap` | 2 | AP a bonus plate adds | [match.gd](../../../src/match/match.gd) `BONUS_AP` |
 | `drain_ap` | 1 | AP a drain plate takes | [match.gd](../../../src/match/match.gd) `DRAIN_AP` |

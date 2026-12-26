@@ -24,6 +24,11 @@ Newest first. When a question is settled, move it to *Decisions* with the date a
 | Q7 | Touch controls? | Desktop and gamepads are decided. See [Export](tech/export.md). |
 | Q8 | More than two players? | The turn code allows more, but there are two characters and every level has two spawns. |
 | Q9 | Audience, references and pillars | The pillars in the [hub](../GDD.md#1-pitch) were read from the design, not chosen by the author. |
+| Q10 | Mud with 1 AP left: refuse the move, as now, or let the player in for what they have? | See [Mud](terrain/mud.md). |
+| Q11 | Rails run at the start of every turn, so twice a round. Too fast? | See [Mine-cart rail](terrain/rail.md). |
+| Q12 | Should a shield stop the lasso? | It doesn't now, since nothing is damaged. See [Lasso](weapons/lasso.md). |
+| Q13 | Should fire set off explosive barrels? | It doesn't now, as it doesn't harm crates. See [Explosive barrel](terrain/explosive-barrel.md). |
+| Q14 | Numbers of the shotgun and lasso | First guesses, not tried by two people yet. |
 
 ## Decisions
 
@@ -35,6 +40,7 @@ Older entries come from the commit history; reasons are only given where they ar
 | 2026-12-26 | Always two people; no computer opponent | The game is a duel between people |
 | 2026-12-26 | Same turns in every mode. With two gamepads, or a keyboard and a gamepad, each player has their own controls; otherwise they share the keyboard and the game says so. Not built yet | One set of rules to design levels for |
 | 2026-12-26 | Online: one player hosts, the other joins by Steam invite or by address. Not built yet | No server to run. Neither works in a browser, so the web build stays local |
+| 2026-12-26 | First new pieces: shotgun, lasso, mud, mine-cart rails, explosive barrel, button and gate | Each one changes how a level is designed |
 | 2026-12-26 | More weapons, ground and obstacles, as a kit for designing levels | The author designs the levels |
 | 2026-12-26 | GDD split into one file per mechanic, weapon, piece of terrain and level; every number names its source | Easier to edit and query; `tools/gdd_check.gd` catches drift |
 | 2026-11-14 | Web export | |

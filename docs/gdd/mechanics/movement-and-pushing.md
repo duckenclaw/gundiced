@@ -25,9 +25,10 @@ A move goes up, down, left or right. It works if all of this is true:
 
 1. The target cell is floor.
 2. A [door](../terrain/door.md) on the edge between the cells, if any, can swing that way.
-3. The target cell is empty, or holds a [crate](../terrain/crate.md) that can be pushed on.
+3. The target cell is empty, or holds a [crate](../terrain/crate.md) or [explosive barrel](../terrain/explosive-barrel.md) that can be pushed on.
+4. There are enough AP left. [Mud](../terrain/mud.md) costs more.
 
-[Decor](../terrain/decor.md) and other players always block. If the move fails, the gunslinger bumps, stays put and keeps the AP.
+[Decor](../terrain/decor.md), closed [gates](../terrain/button-and-gate.md) and other players always block. If the move fails, the gunslinger bumps, stays put and keeps the AP.
 
 After the step, in this order: take a [pickup](../weapons/README.md#pickups) on the cell, then burn if the cell is on [fire](explosions-and-fire.md).
 

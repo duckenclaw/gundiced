@@ -20,6 +20,7 @@ updated: 2026-12-26
 | Moving, pushing, blocked moves cost nothing | Turning the shield by keyboard |
 | Doors: both directions, both hinges, refusals | Ties, skipped turns, draws |
 | Every weapon, shield blocks, fallback to the revolver | Menu, HUD and effects |
+| Mud, rails, explosive barrels, buttons and gates | |
 | A real turn: roll, one move, end turn, replay | |
 
 ```bash

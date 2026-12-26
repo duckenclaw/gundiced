@@ -4,6 +4,8 @@ extends SceneTree
 ## shield, hazards, pickups, special cells and a scripted match turn.
 ## Run: godot --headless --path . --script tests/test_gundiced.gd
 
+const TIME_LIMIT := 60
+
 var _failures := 0
 var _actions := 0
 
@@ -17,6 +19,10 @@ func check(cond: bool, msg: String) -> void:
 
 
 func _initialize() -> void:
+	# A script error would leave a test waiting forever.
+	create_timer(TIME_LIMIT).timeout.connect(func() -> void:
+		print("FAIL: not done after %d s" % TIME_LIMIT)
+		quit(1))
 	_run()
 
 
@@ -31,6 +37,12 @@ func _run() -> void:
 	await _test_rpg()
 	await _test_thrown()
 	await _test_pickups()
+	await _test_mud()
+	await _test_rails()
+	await _test_explosive_barrel()
+	await _test_gates()
+	await _test_shotgun()
+	await _test_lasso()
 	await _test_match_turn()
 	print("RESULT: %d failures" % _failures)
 	quit(1 if _failures > 0 else 0)
@@ -55,7 +67,7 @@ func _player(b: Board, c: Vector2i, i := 0, face := Vector2i.RIGHT) -> Player:
 	p.board = b
 	b.props.add_child(p)
 	p.place(c, face)
-	p.action_performed.connect(func() -> void: _actions += 1)
+	p.action_performed.connect(func(_cost: int) -> void: _actions += 1)
 	return p
 
 
@@ -256,6 +268,139 @@ func _test_pickups() -> void:
 	p.enter_shield_aim()
 	check(p.state == Player.State.SHIELD_AIM, "shield aim mode")
 	await _done(b)
+
+
+func _test_mud() -> void:
+	var b := await _board("#####\n#.m.#\n#####")
+	var p := _player(b, Vector2i(1, 1))
+	var costs := []
+	p.action_performed.connect(func(cost: int) -> void: costs.append(cost))
+	p.points = 1
+	check(not await p.try_move(Vector2i.RIGHT) and costs.is_empty(), "mud can't be entered with 1 AP")
+	p.points = 2
+	check(await p.try_move(Vector2i.RIGHT) and costs == [2], "mud costs 2 AP to enter")
+	check(await p.try_move(Vector2i.RIGHT) and costs == [2, 1], "leaving it costs 1")
+	await _done(b)
+
+
+func _test_rails() -> void:
+	var b := await _board("########\n#>>>...#\n#>|..v.#\n#....S.#\n########")
+	var p := _player(b, Vector2i(1, 1))
+	var crate := _crate(b, Vector2i(2, 1))
+	var held := _crate(b, Vector2i(1, 2))
+	var rider := _player(b, Vector2i(5, 2), 1)
+	check(b.run_rails(), "rails carry what stands on them")
+	check(p.cell == Vector2i(2, 1) and crate.cell == Vector2i(3, 1), "a row moves together, one cell")
+	check(held.cell == Vector2i(1, 2), "a door stops a rail")
+	check(rider.cell == Vector2i(5, 3) and rider.weapon == Weapons.Kind.SNIPER, "carried onto a pickup takes it")
+	var wall := _crate(b, Vector2i(4, 1))
+	b.run_rails()
+	check(crate.cell == Vector2i(3, 1) and p.cell == Vector2i(2, 1), "nothing moves into something solid")
+	wall.queue_free()
+	await _done(b)
+	b = await _board("####\n#>v#\n#^<#\n####")
+	var ring := [_crate(b, Vector2i(1, 1)), _crate(b, Vector2i(2, 1)), _crate(b, Vector2i(2, 2))]
+	b.run_rails()
+	check(ring.map(func(c: Crate) -> Vector2i: return c.cell) == [Vector2i(2, 1), Vector2i(2, 2), Vector2i(1, 2)], "a ring with a gap turns")
+	await _done(b)
+
+
+func _test_explosive_barrel() -> void:
+	var b := await _board("#########\n#...KK..#\n#.......#\n#########")
+	var p := _player(b, Vector2i(1, 1))
+	var near := _player(b, Vector2i(5, 2), 1)
+	var far := _player(b, Vector2i(7, 1), 1)
+	p.enter_aim()
+	p.aim(Vector2i.RIGHT)
+	await p.fire()
+	check(b.occupant_at(Vector2i(4, 1)) == null and b.occupant_at(Vector2i(5, 1)) == null, "one barrel sets off the next")
+	check(near.is_dead(), "standing next to one kills")
+	check(not far.is_dead() and not p.is_dead(), "outside the + is safe")
+	await _done(b)
+	b = await _board("######\n#.K..#\n######")
+	var q := _player(b, Vector2i(1, 1))
+	check(await q.try_move(Vector2i.RIGHT) and b.occupant_at(Vector2i(3, 1)) is ExplosiveBarrel, "it can be pushed")
+	await _done(b)
+
+
+func _test_gates() -> void:
+	var b := await _board("########\n#.Bx.X.#\n#..y.Y.#\n########")
+	var p := _player(b, Vector2i(1, 1))
+	var red := Vector2i(5, 1)
+	check(b.occupant_at(red) is Gate and b.trace(Vector2i(4, 1), Vector2i.RIGHT)["stop"] is Gate, "closed gate blocks")
+	await p.try_move(Vector2i.RIGHT)
+	check(b.occupant_at(red) == null, "a crate on the button opens it")
+	check(b.occupant_at(Vector2i(5, 2)) is Gate, "a gate of another color stays closed")
+	var guest := _player(b, red, 1)
+	await p.try_move(Vector2i.RIGHT)
+	check(p.cell == Vector2i(3, 1) and b.occupant_at(red) == guest, "a player holds the button")
+	await p.try_move(Vector2i.LEFT)
+	check(b.occupant_at(red) == guest, "it doesn't close on a player")
+	await guest.try_move(Vector2i.RIGHT)
+	check(b.occupant_at(red) is Gate, "it closes once they are out")
+	await _done(b)
+
+
+func _test_shotgun() -> void:
+	var b := await _board("########\n#......#\n#......#\n#......#\n########")
+	var p := _player(b, Vector2i(1, 2))
+	var side := _player(b, Vector2i(3, 1), 1)
+	var crate := _crate(b, Vector2i(2, 3))
+	var behind := _player(b, Vector2i(3, 3), 1)
+	var far := _player(b, Vector2i(4, 2), 1)
+	p.weapon = Weapons.Kind.SHOTGUN
+	p.ammo = 2
+	p.enter_aim()
+	p.aim(Vector2i.RIGHT)
+	await p.fire()
+	check(side.is_dead(), "shotgun reaches two cells on the side")
+	check(not is_instance_valid(crate) or crate.is_queued_for_deletion(), "each line stops at the first thing")
+	check(not behind.is_dead(), "a crate shields whoever is behind it")
+	check(not far.is_dead(), "three cells away is out of range")
+	await _done(b)
+
+
+func _test_lasso() -> void:
+	var b := await _board("##########\n#........#\n#...S....#\n##########")
+	var p := _player(b, Vector2i(1, 1))
+	var v := _player(b, Vector2i(5, 1), 1)
+	p.weapon = Weapons.Kind.LASSO
+	p.ammo = 2
+	p.enter_aim()
+	p.aim(Vector2i.RIGHT)
+	await p.fire()
+	check(v.cell == Vector2i(2, 1) and not v.is_dead(), "lasso pulls a player next to you, unhurt")
+	v.place(Vector2i(8, 1), Vector2i.LEFT)
+	p.enter_aim()
+	await p.fire()
+	check(v.cell == Vector2i(8, 1) and p.weapon == Weapons.Kind.REVOLVER, "out of reach it catches nothing but is used up")
+	var crate := _crate(b, Vector2i(4, 1))
+	p.weapon = Weapons.Kind.LASSO
+	p.ammo = 1
+	p.enter_aim()
+	await p.fire()
+	check(crate.cell == Vector2i(2, 1), "it pulls crates too")
+	crate.queue_free()
+	await process_frame
+	v.place(Vector2i(5, 1), Vector2i.LEFT)
+	var fire := Hazard.new()
+	fire.board = b
+	fire.thrower = p
+	fire.cells = [Vector2i(3, 1)] as Array[Vector2i]
+	b.ground.add_child(fire)
+	p.weapon = Weapons.Kind.LASSO
+	p.ammo = 1
+	p.enter_aim()
+	await p.fire()
+	check(v.is_dead() and v.cell == Vector2i(3, 1), "pulled through fire burns")
+	await _done(b)
+
+
+func _crate(b: Board, c: Vector2i) -> Crate:
+	var crate := Crate.new()
+	crate.place(c)
+	b.props.add_child(crate)
+	return crate
 
 
 func _test_match_turn() -> void:
