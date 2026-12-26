@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
       - uses: chickensoft-games/setup-godot@v2
-        with: { version: 4.7.2, use-dotnet: false }
+        with: { version: 4.8.0, use-dotnet: false }
       - run: godot --headless --path . --import || true
       - run: godot --headless --path . --script tests/test_gundiced.gd
       - run: godot --headless --path . --script tools/gdd_check.gd
