@@ -21,7 +21,7 @@ source:
   red: src/ui/hud.gd#RED
   ink: src/ui/hud.gd#INK
   fade_time: 'addons/core/scene_manager.gd#/fade_time: float = ([\d.]+)/'
-code: [src/ui/hud.gd, src/ui/main_menu.gd]
+code: [src/ui/hud.gd, src/ui/main_menu.gd, src/ui/options_panel.gd, src/ui/duel_menu.gd]
 status: prototype
 updated: 2026-12-26
 ---
@@ -34,10 +34,11 @@ Dark rounded panels and cream text with thick outlines. All of it is built in co
 
 | Element | Where | Shows |
 |---|---|---|
-| Player panel | Top corners | Portrait, weapon, shots left, shield. The border lights up on their turn |
+| Player panel | Top corners | Portrait, weapon, shots left, shield, and what they play with if it is their own. The border lights up on their turn |
 | Level name | Top center | |
+| Notice | Under the level name | Who plays with what, at the start and when a gamepad comes or goes |
 | Banner | Above the center | Who goes first, whose turn, ties, skipped turns |
-| Hint line | Bottom | Keys that work right now |
+| Hint line | Bottom | Keys that work right now, or buttons for a player with a gamepad |
 | Result | Whole screen | Winner or draw, Rematch and Menu keys |
 
 ## AP row
@@ -52,9 +53,16 @@ Only the active player has one.
 | Blinking with a ring | What the aimed shot will spend |
 
 ## Menu
-Title, one button per [level](../levels/README.md), Quit, and a short list of keys, with both robots floating at the sides. The list leaves out End turn and Rematch ([task](../../tasks/menu-key-list.md)). Screens change with a fade.
+Title, one button per [level](../levels/README.md), Options and keys, Quit, who plays with what, and every key of the devices in use, with both robots floating at the sides. Screens change with a fade.
 
-There is no pause and no options screen ([Q3](../decisions.md)).
+In a duel, Menu opens Continue, Options and keys, and Leave the duel. Nothing can happen to a player while it is open.
+
+## Options
+- Volume and fullscreen.
+- **Always share the controls:** ignore that there are gamepads enough for both.
+- **Swap the players' controls:** the other one gets the gamepad, or the first gamepad.
+- Every key and button, to change by selecting it and pressing the new one. Reset puts all of them back.
+- Changes count at once and are saved.
 
 ## Tuning
 

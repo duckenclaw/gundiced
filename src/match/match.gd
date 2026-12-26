@@ -37,6 +37,7 @@ var _turn_penalty := 0
 var _camera: ShakeCamera
 var hud: Hud
 var dice: DiceRoll
+var _menu: DuelMenu
 var _log_path: Array = []
 var _log_shots: Array = []
 var _last_color := Color.WHITE
@@ -83,6 +84,13 @@ func _ready() -> void:
 	add_child(dice_layer)
 	dice = DiceRoll.new()
 	dice_layer.add_child(dice)
+	_menu = DuelMenu.new()
+	add_child(_menu)
+	_menu.left.connect(func() -> void: get_node("/root/SceneManager").change_scene("res://src/ui/main_menu.tscn"))
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings:
+		settings.controls_changed.connect(_on_controls_changed)
+	hud.notice(Controls.summary())
 
 	_initial_roll.call_deferred()
 
@@ -98,10 +106,26 @@ func _fit_camera() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var what := Controls.read(event)
+	if _menu.visible:
+		return
 	if event.is_action_pressed("menu"):
-		get_node("/root/SceneManager").change_scene("res://src/ui/main_menu.tscn")
-	elif event.is_action_pressed("rematch") and phase == Phase.OVER:
-		get_node("/root/SceneManager").reload_current_scene()
+		get_viewport().set_input_as_handled()
+		_menu.open()
+	elif phase == Phase.OVER:
+		if event.is_action_pressed("rematch"):
+			get_node("/root/SceneManager").reload_current_scene()
+	elif phase == Phase.ACTIVE and what != &"" and Controls.may_play(current, event):
+		if Controls.MOVES.has(what):
+			players[current].act(&"move", Controls.MOVES[what])
+		else:
+			players[current].act(what)
+
+
+func _on_controls_changed() -> void:
+	hud.notice(Controls.summary())
+	hud.refresh()
+	_update_hint()
 
 
 # --- Turn loop -------------------------------------------------------------------
@@ -270,17 +294,20 @@ func _update_hint() -> void:
 	if phase != Phase.ACTIVE:
 		return
 	var p := players[current]
+	var moves := Controls.move_keys(Controls.uses_pad(current))
 	hud.set_preview_cost(current, 1 if p.state == Player.State.AIMING else 0)
 	match p.state:
 		Player.State.AIMING:
-			hud.hint("AIMING %s  ·  arrows: direction  ·  Space: fire (1 AP)  ·  E: cancel" % Weapons.display_name(p.weapon).to_upper())
+			hud.hint("AIMING %s  ·  %s: direction  ·  %s: fire (1 AP)  ·  %s: cancel" % [
+				Weapons.display_name(p.weapon).to_upper(), moves, Controls.key(&"shoot", current), Controls.key(&"cancel", current)])
 		Player.State.SHIELD_AIM:
-			hud.hint("SHIELD  ·  arrows: face it  ·  Q / Space: done  (free)")
+			hud.hint("SHIELD  ·  %s: face it  ·  %s / %s: done  (free)" % [
+				moves, Controls.key(&"shield", current), Controls.key(&"shoot", current)])
 		_:
-			var s := "WASD: move / push (1 AP)  ·  Space: aim %s" % Weapons.display_name(p.weapon)
+			var s := "%s: move / push (1 AP)  ·  %s: aim %s" % [moves, Controls.key(&"shoot", current), Weapons.display_name(p.weapon)]
 			if p.has_shield:
-				s += "  ·  Q: turn shield"
-			s += "  ·  Enter: end turn"
+				s += "  ·  %s: turn shield" % Controls.key(&"shield", current)
+			s += "  ·  %s: end turn" % Controls.key(&"end_turn", current)
 			hud.hint(s)
 
 

@@ -24,4 +24,4 @@ updated: 2026-12-26
 | **Plate** | Floor that changes AP when a turn ends on it. `SpecialCell` in code | [Bonus](terrain/bonus-plate.md), [Drain](terrain/drain-plate.md) |
 | **Occupant** | Anything solid in a cell | [Architecture](tech/architecture.md#groups) |
 | **Turn replay** | The picture of the last turn. `TurnGhost` in code | [Turn replay](feel/turn-replay.md) |
-| **Hot-seat** | Both players use the same keyboard, in turns | [Turn loop](mechanics/turn-loop.md) |
+| **Sharing** | Both players use the same keyboard or gamepad, in turns. `shared` in code | [Turn loop](mechanics/turn-loop.md) |

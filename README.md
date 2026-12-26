@@ -8,7 +8,7 @@
 
 # Gundiced
 
-A turn-based, hot-seat grid duel for **Godot 4**. Two robot gunslingers face off;
+A turn-based grid duel for two, made in **Godot 4**. Two robot gunslingers face off;
 a D6 roll each turn decides how many actions you get. Walls, pushable crates, swinging
 doors, rails and gates make every turn a small puzzle.
 
@@ -99,17 +99,19 @@ Last gunslinger standing wins.
 
 ## Controls
 
-| Key | Action |
-|---|---|
-| `W` / `↑`, `S` / `↓`, `A` / `←`, `D` / `→` | Move / aim |
-| `Space` / `Z` | Shoot (enter aim, then fire) |
-| `Q` / `X` | Turn shield |
-| `E` / `Backspace` | Cancel aim |
-| `Enter` / `F` | End turn |
-| `R` | Rematch (after a win) |
-| `Esc` | Back to menu |
+| Keyboard | Gamepad | Action |
+|---|---|---|
+| `W` / `↑`, `S` / `↓`, `A` / `←`, `D` / `→` | D-pad / left stick | Move / aim |
+| `Space` / `Z` | A | Shoot (enter aim, then fire) |
+| `Q` / `X` | X | Turn shield |
+| `E` / `Backspace` | B | Cancel aim |
+| `Enter` / `F` | Y | End turn |
+| `R` | Back | Rematch (after a win) |
+| `Esc` | Start | Menu |
 
-All bindings live in the Input Map and are exposed to the Settings Kit's rebind UI.
+With two gamepads, or a gamepad and the keyboard, each player has their own controls.
+Without a gamepad both share the keyboard, turn by turn. Every key and button can be
+changed in the options, which use the Settings Kit's rebind rows.
 
 ## Making levels
 

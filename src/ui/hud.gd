@@ -4,6 +4,7 @@ extends CanvasLayer
 ## AP pips), the turn banner, a context hint line and the game-over card.
 
 const BG := Color(0.1, 0.07, 0.06, 0.82)
+const BG_SOLID := Color(0.13, 0.09, 0.075)
 const INK := Color(0.08, 0.05, 0.04)
 const CREAM := Color(1, 0.94, 0.82)
 const GOLD := Color(1, 0.82, 0.25)
@@ -16,6 +17,9 @@ var _hint: Label
 var _level_label: Label
 var _over: Control
 var _over_title: Label
+var _over_keys: Label
+var _notice: Label
+var _notice_tween: Tween
 
 
 func _ready() -> void:
@@ -38,6 +42,11 @@ func _ready() -> void:
 	place(_level_label, Control.PRESET_CENTER_TOP, Vector2(-200, 16), Vector2(400, 30))
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	_notice = _label(root, 18, GOLD)
+	place(_notice, Control.PRESET_CENTER_TOP, Vector2(-330, 44), Vector2(660, 54))
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice.modulate.a = 0.0
+
 	_over = ColorRect.new()
 	(_over as ColorRect).color = Color(0, 0, 0, 0.55)
 	_over.visible = false
@@ -46,10 +55,9 @@ func _ready() -> void:
 	_over_title = _label(_over, 72, CREAM)
 	place(_over_title, Control.PRESET_CENTER, Vector2(-500, -90), Vector2(1000, 100))
 	_over_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var sub := _label(_over, 24, Color(CREAM, 0.85))
-	sub.text = "R  rematch      Esc  menu"
-	place(sub, Control.PRESET_CENTER, Vector2(-500, 20), Vector2(1000, 40))
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_over_keys = _label(_over, 24, Color(CREAM, 0.85))
+	place(_over_keys, Control.PRESET_CENTER, Vector2(-500, 20), Vector2(1000, 40))
+	_over_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func setup(players: Array, level_name: String) -> void:
@@ -107,13 +115,40 @@ func hint(text: String) -> void:
 	_hint.text = text
 
 
+## Something about the game itself, under the level's name.
+func notice(text: String, hold := 5.0) -> void:
+	_notice.text = text
+	if _notice_tween:
+		_notice_tween.kill()
+	_notice_tween = create_tween()
+	_notice_tween.tween_property(_notice, "modulate:a", 1.0, 0.2)
+	_notice_tween.tween_interval(hold)
+	_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.4)
+
+
+func refresh() -> void:
+	for p in _panels:
+		p.refresh()
+
+
 func game_over(text: String, color: Color) -> void:
 	_over_title.text = text
 	_over_title.add_theme_color_override("font_color", color)
+	_over_keys.text = "%s  rematch      %s  menu" % [_both(&"rematch"), _both(&"menu")]
 	_over.visible = true
 	_over.modulate.a = 0.0
 	create_tween().tween_property(_over, "modulate:a", 1.0, 0.4)
 	_hint.text = ""
+
+
+## The key, the button, or both, depending on what is being played with.
+func _both(action: StringName) -> String:
+	var names: PackedStringArray = []
+	if Controls.KEYBOARD in Controls.devices:
+		names.append(Controls.name_of(action, false))
+	if Controls.has_pads:
+		names.append(Controls.name_of(action, true))
+	return " / ".join(names)
 
 
 ## Anchor `ctrl` to `preset` and give it an explicit rect relative to that anchor.
@@ -123,6 +158,42 @@ static func place(ctrl: Control, preset: int, offset: Vector2, rect_size: Vector
 	ctrl.offset_top = offset.y
 	ctrl.offset_right = offset.x + rect_size.x
 	ctrl.offset_bottom = offset.y + rect_size.y
+
+
+## Text in a panel or menu.
+static func text(parent: Node, size: int, color := CREAM) -> Label:
+	return _label(parent, size, color)
+
+
+static func box(fill: Color, border: Color, margin := 0) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fill
+	b.border_color = border
+	b.set_border_width_all(3)
+	b.set_corner_radius_all(10)
+	if margin > 0:
+		b.set_content_margin_all(margin)
+	return b
+
+
+static func button(parent: Node, label: String, width: float, height := 52.0) -> Button:
+	var b := Button.new()
+	b.text = label
+	b.custom_minimum_size = Vector2(width, height)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	style_button(b, 24)
+	parent.add_child(b)
+	return b
+
+
+static func style_button(b: Button, font_size: int) -> void:
+	b.add_theme_font_size_override("font_size", font_size)
+	var hover := box(Color(0.45, 0.27, 0.14), Color(1, 0.82, 0.3))
+	b.add_theme_stylebox_override("normal", box(Color(0.22, 0.14, 0.1), Color(0.55, 0.36, 0.2)))
+	for state in ["hover", "focus", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, hover)
+	b.add_theme_color_override("font_color", CREAM)
+	b.mouse_entered.connect(b.grab_focus)
 
 
 static func _label(parent: Node, size: int, color: Color) -> Label:
@@ -204,6 +275,9 @@ class PlayerPanel extends Control:
 			title += "  ✕"
 		draw_string_outline(font, Vector2(x0, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Hud.INK)
 		draw_string(font, Vector2(x0, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col.lightened(0.25))
+		if not Controls.shared:
+			var end := x0 + font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 10
+			draw_string(font, Vector2(end, 29), Controls.device_name(player.index), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(Hud.CREAM, 0.6))
 		# Weapon + ammo + shield
 		var wt := Weapons.texture(player.weapon)
 		var wk := 34.0 / maxf(wt.get_width(), wt.get_height())

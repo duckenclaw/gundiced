@@ -332,13 +332,13 @@ func _generate(kind: String, what: String) -> String:
 						on_it.append("%s `%s`" % [piece, Pieces.DATA[piece]["char"].replace("|", "\\|")])
 				out += "| %s | %s |\n" % [layer, ", ".join(on_it)]
 		"keys":  # the project's own input actions
-			out = "| Action | Keys |\n|---|---|\n"
+			out = "| Action | Keys and buttons |\n|---|---|\n"
 			for property in ProjectSettings.get_property_list():
 				var action: String = property.name.trim_prefix("input/")
 				if property.name.begins_with("input/") and not action.begins_with("ui_") and not action.begins_with("spatial_editor/"):
 					var keys: PackedStringArray = []
 					for event: InputEvent in ProjectSettings.get_setting(property.name).events:
-						keys.append(OS.get_keycode_string(event.physical_keycode) if event is InputEventKey else event.as_text())
+						keys.append(OS.get_keycode_string(event.physical_keycode) if event is InputEventKey else Controls.event_name(event))
 					out += "| `%s` | %s |\n" % [action, ", ".join(keys)]
 	# Blank lines around it, or Obsidian may read the closing comment as a table row.
 	return "\n" + out + "\n"

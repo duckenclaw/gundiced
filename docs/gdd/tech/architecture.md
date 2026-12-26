@@ -46,7 +46,7 @@ flowchart LR
 ## Principles
 - **Match owns AP, Player owns actions.** A player reports `action_performed` only when something worked. The match takes the point.
 - **Board owns the rules.** Nothing else decides what is free, pushable or hit.
-- **Every action goes through `Player.act()`.** The keyboard calls it, and online play will. The dice are the only luck, so the same calls and rolls always give the same duel.
+- **Every action goes through `Player.act()`.** Keyboard and gamepads reach it through `Match`, and online play will too. The dice are the only luck, so the same calls and rolls always give the same duel.
 - **Anything with `take_hit(dir)` can be shot.** `dir` is the way the hit travels; zero can't be blocked.
 - **Scenes are thin.** Entities, HUD and dice build their nodes in code.
 
@@ -58,9 +58,9 @@ flowchart LR
 | `src/board/` | Board, the table of pieces, grid math, aim preview, turn replay |
 | `src/entities/` | Player, crate, door, decor, pickups, plates, hazards, weapon table |
 | `src/levels/` | One scene per level |
-| `src/ui/` | Menu, HUD, dice |
+| `src/ui/` | Menus, options, HUD, dice |
 | `src/fx/` | Effects and sounds |
-| `src/globals/` | Settings autoload |
+| `src/globals/` | Settings autoload, who plays with what |
 | `addons/` | Shared kits, as git submodules |
 | `tests/` | [Rule tests](tests.md) |
 | `docs/`, `tools/` | This GDD and tools (ignored by Godot) |
@@ -72,7 +72,7 @@ All but `GameSettings` come straight from the `core` kit.
 |---|---|
 | `SceneManager` | Fades between menu and duel |
 | `AudioManager` | Plays sounds |
-| `GameSettings` | Loads saved volumes, screen and keys. Nothing in the game changes them yet |
+| `GameSettings` | Saves volume, screen, keys and controls; says when a gamepad comes or goes |
 | `EventBus` | Told about damage and deaths by the health component; nobody listens |
 | `Debug` | Frame rate overlay, F3 |
 | `SaveManager`, `Localization` | Not used by the game itself |
