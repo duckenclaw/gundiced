@@ -101,6 +101,8 @@ Both players use the same keys. Details: [Input map](gdd/tech/input-map.md).
 | [RPG](gdd/weapons/rpg.md) | Explodes in a `+` |
 | [Molotov](gdd/weapons/molotov.md) | Sets a `+` on fire until the thrower's next turn |
 | [Grenade](gdd/weapons/grenade.md) | Explodes at the thrower's next turn |
+| [Shotgun](gdd/weapons/shotgun.md) | Three cells wide, two deep |
+| [Lasso](gdd/weapons/lasso.md) | Pulls a player or crate closer |
 | [Shield](gdd/weapons/shield.md) | Blocks one hit from the side it faces |
 
 ---
@@ -109,8 +111,8 @@ Both players use the same keys. Details: [Input map](gdd/tech/input-map.md).
 
 | Kind | Pieces |
 |---|---|
-| Ground | [Floor & walls](gdd/terrain/floor-and-walls.md) |
-| Cover | [Crate](gdd/terrain/crate.md), [Door](gdd/terrain/door.md), [Decor](gdd/terrain/decor.md) |
+| Ground | [Floor & walls](gdd/terrain/floor-and-walls.md), [Mud](gdd/terrain/mud.md), [Mine-cart rail](gdd/terrain/rail.md) |
+| Cover | [Crate](gdd/terrain/crate.md), [Door](gdd/terrain/door.md), [Decor](gdd/terrain/decor.md), [Explosive barrel](gdd/terrain/explosive-barrel.md), [Button & gate](gdd/terrain/button-and-gate.md) |
 | Plates | [Bonus](gdd/terrain/bonus-plate.md), [Drain](gdd/terrain/drain-plate.md) |
 
 ---
@@ -146,7 +148,7 @@ All are open from the start. Nothing is unlocked or saved between duels.
 
 **Playable:** everything on this page, from menu to rematch.
 
-**Not there yet:** a level with a drain plate, an options screen, music, gamepad.
+**Not there yet:** a level that uses the newest pieces or a drain plate, an options screen, music, gamepad.
 
 **Decided, not built:** own controls for each player, online play by Steam invite or address ([decisions](gdd/decisions.md)).
 

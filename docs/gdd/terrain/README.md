@@ -18,6 +18,11 @@ What the board is made of.
 | [Decor](decor.md) | Cover | yes | yes | no |
 | [Bonus plate](bonus-plate.md) | Plate | no | no | no |
 | [Drain plate](drain-plate.md) | Plate | no | no | no |
+| [Mud](mud.md) | Ground | no, but costs more | no | no |
+| [Mine-cart rail](rail.md) | Ground | no, it carries | no | no |
+| [Explosive barrel](explosive-barrel.md) | Cover | no, it is pushed | yes | yes, with a bang |
+| [Gate](button-and-gate.md) | Cover | while closed | while closed | no |
+| [Button](button-and-gate.md) | Ground | no | no | no |
 
 Pickups are in [Weapons](../weapons/README.md#pickups).
 

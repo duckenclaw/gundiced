@@ -9,8 +9,8 @@
 # Gundiced
 
 A turn-based, hot-seat grid duel for **Godot 4**. Two robot gunslingers face off;
-a D6 roll each turn decides how many actions you get. Walls, pushable crates and
-swinging doors make every turn a small puzzle.
+a D6 roll each turn decides how many actions you get. Walls, pushable crates, swinging
+doors, rails and gates make every turn a small puzzle.
 
 Built on the shared **[godot-game-kit](https://github.com/duckenclaw/godot-game-kit)**
 addons (`core`, `settings_kit`, `components_kit`), starting from the
@@ -69,6 +69,8 @@ limited ammo; when it runs dry you fall back to the revolver.
 | RPG | 1 | Explodes in a `+` where it hits. The splash can catch you too. |
 | Molotov | 1 | Thrown. Sets a `+` on fire; standing in it or walking in kills. Burns out at the start of your next turn. |
 | Grenade | 1 | Thrown. Explodes in a `+` at the start of your next turn. |
+| Shotgun | 2 | Three cells wide, two deep. Each line stops at the first thing it meets. |
+| Lasso | 2 | Pulls the first player or crate within five cells up to you. |
 | **Shield** | 1 save | Directional. Absorbs one shot or explosion coming from the side it faces, then breaks. Fire and a grenade on your own cell can't be blocked. Press **Q** to turn it (free). |
 
 ### Terrain
@@ -85,6 +87,10 @@ limited ammo; when it runs dry you fall back to the revolver.
   edge of the cell you entered and the doorway is clear. Pushing it again from
   the far side swings it back closed; a push that would take it past ±90° from
   closed is refused (and costs nothing). Crates can't be pushed through a door.
+- **Mud**: costs 2 AP to walk onto.
+- **Mine-cart rails**: carry whatever stands on them one cell at the start of every turn.
+- **Explosive barrels**: pushed like crates; blow up in a `+` when hit, and set each other off.
+- **Buttons and gates**: a gate is open while something stands on a button of its color.
 - **Plates**: end your turn on a gold `+` plate for +2 AP next turn, or on a red `−`
   plate to drain 1 AP from the next player.
 
@@ -109,7 +115,8 @@ All bindings live in the Input Map and are exposed to the Settings Kit's rebind 
 
 A level is a scene whose root uses [`src/board/board.gd`](src/board/board.gd). Levels
 are painted in the editor: duplicate `src/levels/templates/blank.tscn`, select one of its layers
-and pick pieces from the TileMap panel.
+and pick pieces from the TileMap panel. **F6** plays a duel on the open level, and
+`src/levels/templates/showcase.tscn` shows every piece.
 
 ![The palette: floors, spawns, cover, pickups, plates and doors](assets/tiles/palette.png)
 
@@ -125,6 +132,7 @@ Then add it to `Match.LEVELS` in [`src/match/match.gd`](src/match/match.gd).
 - `src/fx/`: projectiles, particles, popups, screen shake, SFX routing.
 - `tests/test_gundiced.gd`: headless rule tests, run in CI.
 - `tools/make_palette.gd`: makes the level palette from the table in `src/board/pieces.gd`.
+- `tools/placeholder_art.py`: draws stand-in pictures for pieces without final art.
 - `tools/synth_sfx.py`: regenerates the synthesized sound effects (`python3 tools/synth_sfx.py`).
 - `tools/pixelsnap.py`: snaps soft or AI-made pixel art onto its true pixel grid
   (`python3 tools/pixelsnap.py in.png out.png [--key] [--scale 2]`).

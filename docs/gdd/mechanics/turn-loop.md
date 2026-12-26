@@ -47,7 +47,7 @@ stateDiagram-v2
 
 ## Rules
 1. **Contest.** Both players roll a die at once. The highest acts first; a tie is rolled again.
-2. **Turn start.** The active player's [grenade](../weapons/grenade.md) goes off and their [fire](../weapons/molotov.md) burns out, before they roll. The board [replays](../feel/turn-replay.md) what the other player just did.
+2. **Turn start.** The active player's [grenade](../weapons/grenade.md) goes off and their [fire](../weapons/molotov.md) burns out, then [rails](../terrain/rail.md) carry what stands on them, before they roll. The board [replays](../feel/turn-replay.md) what the other player just did.
 3. **Roll.** One die, plus or minus any [plates](../terrain/README.md), becomes this turn's [action points](action-points.md). With none left, the turn is skipped.
 4. **Active.** The player acts until the points run out or they press End turn. Unspent points are lost.
 5. **Hand over.** If the player stands on a plate, it takes effect. Then the next player starts.

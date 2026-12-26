@@ -14,6 +14,8 @@ updated: 2026-12-26
 | [RPG](rpg.md) | Shot | Explodes where it lands |
 | [Molotov](molotov.md) | Thrown | Closes a `+` with fire for a turn |
 | [Grenade](grenade.md) | Thrown | Explodes a turn later |
+| [Shotgun](shotgun.md) | Shot | Three cells wide, close up |
+| [Lasso](lasso.md) | Gear | Pulls a player or crate closer |
 | [Shield](shield.md) | Gear | Blocks one hit from the front |
 
 ## Shared rules

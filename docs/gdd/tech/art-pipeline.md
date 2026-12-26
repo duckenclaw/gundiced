@@ -20,6 +20,11 @@ updated: 2026-12-26
 - Player 2 is drawn facing left (`faces_left` in `PLAYERS`, [match.gd](../../../src/match/match.gd)).
 - Floor and wall pictures cover several cells; see [Board look](../feel/board-look.md#tuning).
 
+## Stand-ins
+[placeholder_art.py](../../../tools/placeholder_art.py) draws simple pictures for new pieces, so they can be tried in a level first. To replace one, save the real picture in `assets/` under the same name, remove it from the script, and run [make_palette.gd](../../../tools/make_palette.gd).
+
+Still stand-ins: shotgun, lasso, mud, rail, explosive barrel, buttons and gates.
+
 ## Sounds
 [synth_sfx.py](../../../tools/synth_sfx.py) writes most of the [sounds](../feel/audio.md). It always gives the same result.
 

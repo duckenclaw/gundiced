@@ -10,7 +10,7 @@ stats:
   slide_time: 0.12
 source:
   hp: 'src/entities/crate.gd#/health\.max_health = ([\d.]+)/'
-  size: 'src/entities/crate.gd#/TEX, ([\d.]+)\)/'
+  size: 'src/entities/crate.gd#/texture, ([\d.]+)\)/'
   slide_time: 'src/entities/crate.gd#/Grid\.to_world\(c\), ([\d.]+)\)/'
 code: [src/entities/crate.gd, src/board/board.gd]
 status: prototype
@@ -25,7 +25,7 @@ Cover that moves. Push it in front, push it away, or shoot it open.
 - Pushed by walking into it; rows move together. See [Pushing crates](../mechanics/movement-and-pushing.md#pushing-crates).
 - Breaks in one hit. The [sniper](../weapons/sniper.md) goes on through it.
 - Can't be pushed across an edge a [door](door.md) lies on.
-- Can't be pulled, so one in a corner stays there until shot.
+- Can't be pulled by hand. A [lasso](../weapons/lasso.md) can, and [rails](rail.md) carry it.
 
 ## Tuning
 

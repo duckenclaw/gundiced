@@ -23,7 +23,7 @@ updated: 2026-12-26
 Both cover a `+`: one cell and its four neighbors. An explosion is over at once; fire stays and closes cells.
 
 ## Explosions
-From an [RPG](../weapons/rpg.md) at once, or from a [grenade](../weapons/grenade.md) a turn later.
+From an [RPG](../weapons/rpg.md) or an [explosive barrel](../terrain/explosive-barrel.md) at once, or from a [grenade](../weapons/grenade.md) a turn later.
 
 - Hits everything on the `+`: players, crates and doors on any edge of those cells.
 - Walls and doors don't shield what is behind them within the `+`.

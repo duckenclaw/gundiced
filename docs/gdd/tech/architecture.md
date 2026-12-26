@@ -46,6 +46,7 @@ flowchart LR
 ## Principles
 - **Match owns AP, Player owns actions.** A player reports `action_performed` only when something worked. The match takes the point.
 - **Board owns the rules.** Nothing else decides what is free, pushable or hit.
+- **Every action goes through `Player.act()`.** The keyboard calls it, and online play will. The dice are the only luck, so the same calls and rolls always give the same duel.
 - **Anything with `take_hit(dir)` can be shot.** `dir` is the way the hit travels; zero can't be blocked.
 - **Scenes are thin.** Entities, HUD and dice build their nodes in code.
 
@@ -82,7 +83,7 @@ All but `GameSettings` come straight from the `core` kit.
 ## Recipes
 **New weapon:** add it to `Kind` and `DATA` in [weapons.gd](../../../src/entities/weapons.gd), a branch in `fire()` and, if its preview differs, in `_update_preview()` in [player.gd](../../../src/entities/player.gd). Then put it in the palette (below) and in `PICKUPS` in [pieces.gd](../../../src/board/pieces.gd), and in `TOTALS` in `tools/gdd_check.gd`. Then a page from the weapon template, and a test.
 
-**New action:** do it in [player.gd](../../../src/entities/player.gd) and emit `action_performed` when it worked. It then costs AP by itself.
+**New action:** do it in [player.gd](../../../src/entities/player.gd) and add it to `act()`, and emit `action_performed` with its cost when it worked.
 
 **New thing on the board:** a script in `src/entities/` with a `cell`. Join `occupant` if it is solid, have `take_hit` if it can be shot. Put it in the palette (below) and build it in `_build_piece()` in [board.gd](../../../src/board/board.gd).
 
