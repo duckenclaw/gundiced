@@ -26,7 +26,7 @@ It describes the game **as it is built**. The hub has no tuning numbers, so they
 
 ## 1. Pitch
 
-**Gundiced** is a turn-based duel for two on one keyboard. Two robot gunslingers face off on a small grid. A die decides how much each can do this turn; one clean hit ends it. Crates, swinging doors and a few borrowed weapons turn every roll into a small puzzle: get a line on the other player without leaving one on yourself.
+**Gundiced** is a turn-based duel for two, on one keyboard or with gamepads. Two robot gunslingers face off on a small grid. A die decides how much each can do this turn; one clean hit ends it. Crates, swinging doors and a few borrowed weapons turn every roll into a small puzzle: get a line on the other player without leaving one on yourself.
 
 **Genre:** Turn-based tactics / local versus
 **Engine:** Godot 4 (GL Compatibility)
@@ -52,23 +52,23 @@ A toy western with robots: saloon, main street, corral. No story.
 2. **Roll** for action points.
 3. **Move**, push and swing doors to open a line, or close theirs.
 4. **Aim** for free, then shoot if it's worth it.
-5. **End** somewhere safe, or on a plate that pays next turn. Pass the keyboard.
+5. **End** somewhere safe, or on a plate that pays next turn. Then it is the other player's turn.
 
 ---
 
 ## 4. Controls
 
-| Action | Keys |
-|---|---|
-| Move / aim | WASD or arrows |
-| Shoot: aim, then fire | Space or Z |
-| Turn the shield | Q or X |
-| Cancel aim | E or Backspace |
-| End turn | Enter or F |
-| Rematch, after a duel | R |
-| Menu | Esc |
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move / aim | WASD or arrows | D-pad or left stick |
+| Shoot: aim, then fire | Space or Z | A |
+| Turn the shield | Q or X | X |
+| Cancel aim | E or Backspace | B |
+| End turn | Enter or F | Y |
+| Rematch, after a duel | R | Back |
+| Menu | Esc | Start |
 
-Both players use the same keys. Details: [Input map](gdd/tech/input-map.md).
+Each player has their own controls with a gamepad connected; otherwise they [share the keyboard](gdd/mechanics/turn-loop.md#controls). Details: [Input map](gdd/tech/input-map.md).
 
 ---
 
@@ -148,7 +148,7 @@ All are open from the start. Nothing is unlocked or saved between duels.
 
 **Playable:** everything on this page, from menu to rematch.
 
-**Not there yet:** a level that uses the newest pieces or a drain plate, an options screen, music, gamepad.
+**Not there yet:** a level that uses the newest pieces or a drain plate, music, online play.
 
 **Decided, not built:** own controls for each player, online play by Steam invite or address ([decisions](gdd/decisions.md)).
 

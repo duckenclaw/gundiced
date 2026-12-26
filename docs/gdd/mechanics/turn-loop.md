@@ -28,7 +28,7 @@ updated: 2026-12-26
 
 # Turn Loop
 
-Two players share one keyboard and take turns. A die decides how much each turn is worth, so every plan has to survive a bad roll.
+Two players take turns. A die decides how much each turn is worth, so every plan has to survive a bad roll.
 
 ```mermaid
 stateDiagram-v2
@@ -54,7 +54,21 @@ stateDiagram-v2
 
 - End turn doesn't work while aiming or turning the shield; leave that first.
 - A skipped turn still counts for hazards and for the plate underfoot.
-- Rematch only works after the duel is decided. Menu works at any time and doesn't ask.
+- Rematch only works after the duel is decided. Menu works at any time, and asks before leaving.
+
+## Controls
+The turns are the same in every case; only who holds what differs. Keys: [hub](../../GDD.md#4-controls).
+
+| Connected | Player 1 | Player 2 |
+|---|---|---|
+| No gamepad | keyboard, shared | keyboard, shared |
+| One gamepad | keyboard | gamepad |
+| Two or more | first gamepad | second gamepad |
+
+- With their own controls, a player can only act in their own turn. Both can open the menu.
+- When they share, the menu and the start of the duel say so.
+- A gamepad that is connected or lost during a duel counts at once. Whoever has one keeps it.
+- [Options](../feel/hud-and-menus.md#options) can swap the two, or make them share anyway.
 
 ## Tuning
 
