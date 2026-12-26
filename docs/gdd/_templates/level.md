@@ -20,7 +20,7 @@ One or two lines: what kind of duel it makes.
 
 ## Map
 
-Characters are explained in [Levels](README.md#layout-characters).
+The letters are explained in [Levels](README.md#pieces).
 
 <!-- gdd:map SCENE_NAME -->
 <!-- /gdd -->

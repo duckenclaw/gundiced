@@ -1,7 +1,7 @@
 <!-- brand:top -->
 ![Gundiced: Roll for actions. One hit ends it.](.github/banner.png)
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-009b4c?labelColor=2e2e2e&logo=godotengine&logoColor=white) ![language GDScript](https://img.shields.io/badge/language-GDScript-009b4c?labelColor=2e2e2e) ![license MIT](https://img.shields.io/badge/license-MIT-009b4c?labelColor=2e2e2e)
+![Godot 4.8](https://img.shields.io/badge/Godot-4.8-009b4c?labelColor=2e2e2e&logo=godotengine&logoColor=white) ![language GDScript](https://img.shields.io/badge/language-GDScript-009b4c?labelColor=2e2e2e) ![license MIT](https://img.shields.io/badge/license-MIT-009b4c?labelColor=2e2e2e)
 
 **[Play in the browser](https://sen.duckenclaw.eu/portfolio/gundiced)**
 <!-- /brand:top -->
@@ -25,7 +25,7 @@ The kits under `addons/` are git submodules:
 git clone --recurse-submodules https://github.com/duckenclaw/gundiced
 ```
 
-Open in Godot 4.7+ and press F5.
+Open in Godot 4.8+ and press F5.
 
 ## Game rules
 
@@ -107,29 +107,24 @@ All bindings live in the Input Map and are exposed to the Settings Kit's rebind 
 
 ## Making levels
 
-A level is a scene whose root uses [`src/board/board.gd`](src/board/board.gd). Paint
-it with the `layout` text field (it previews live in the editor):
+A level is a scene whose root uses [`src/board/board.gd`](src/board/board.gd). Levels
+are painted in the editor: duplicate `src/levels/templates/blank.tscn`, select one of its layers
+and pick pieces from the TileMap panel.
 
-```
-#  wall        .  plank floor   ,  sand floor   (space) void
-1 2  spawns    B  crate         b barrel  c cactus  r rock  h hay  t trough
-+  bonus plate   -  drain plate
-S sniper  R rpg  M molotov  G grenade  D shield
-|  door on this cell's LEFT edge, hinged at the top    !  same, hinged at the bottom
-_  door on this cell's TOP edge, hinged at the left    ~  same, hinged at the right
-```
+![The palette: floors, spawns, cover, pickups, plates and doors](assets/tiles/palette.png)
 
 Then add it to `Match.LEVELS` in [`src/match/match.gd`](src/match/match.gd).
 
 ## Project layout
 
-- `src/board/`: `Board` (level builder plus all grid rules), `Grid`, `AimOverlay`.
+- `src/board/`: `Board` (all grid rules), `Pieces` (what a level can be painted with), `Grid`, `AimOverlay`.
 - `src/entities/`: `Player`, `Crate`, `Door`, `Obstacle`, `Pickup`, `SpecialCell`,
   `Hazard`, the `Weapons` table.
 - `src/match/`: the turn loop, AP and camera.
 - `src/ui/`: main menu, HUD and the dice roll animation.
 - `src/fx/`: projectiles, particles, popups, screen shake, SFX routing.
 - `tests/test_gundiced.gd`: headless rule tests, run in CI.
+- `tools/make_palette.gd`: makes the level palette from the table in `src/board/pieces.gd`.
 - `tools/synth_sfx.py`: regenerates the synthesized sound effects (`python3 tools/synth_sfx.py`).
 - `tools/pixelsnap.py`: snaps soft or AI-made pixel art onto its true pixel grid
   (`python3 tools/pixelsnap.py in.png out.png [--key] [--scale 2]`).

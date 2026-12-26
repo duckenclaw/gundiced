@@ -33,4 +33,4 @@ What's set in `project.godot` and why.
 | `[input]` | Ten actions | See [Input map](input-map.md) |
 | `[autoload]` | Seven | See [Architecture](architecture.md#autoloads) |
 
-Needs Godot 4.7 or newer.
+Needs Godot 4.8 or newer.
