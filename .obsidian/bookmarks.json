@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "type": "file",
+      "path": "docs/gdd/_meta/home.md",
+      "title": "Home"
+    },
+    {
+      "type": "file",
+      "path": "docs/GDD.md",
+      "title": "GDD hub"
+    },
+    {
+      "type": "file",
+      "path": "docs/gdd/decisions.md",
+      "title": "Decisions & open questions"
+    },
+    {
+      "type": "file",
+      "path": "docs/gdd/_meta/duel-map.canvas",
+      "title": "Duel map"
+    },
+    {
+      "type": "file",
+      "path": "docs/tasks.base",
+      "title": "Tasks"
+    },
+    {
+      "type": "group",
+      "title": "Views",
+      "items": [
+        {
+          "type": "file",
+          "path": "docs/gdd/_meta/mechanics.base"
+        },
+        {
+          "type": "file",
+          "path": "docs/gdd/_meta/terrain.base"
+        },
+        {
+          "type": "file",
+          "path": "docs/gdd/_meta/weapons.base"
+        },
+        {
+          "type": "file",
+          "path": "docs/gdd/_meta/levels.base"
+        },
+        {
+          "type": "file",
+          "path": "docs/gdd/_meta/feel.base"
+        },
+        {
+          "type": "file",
+          "path": "docs/gdd/_meta/all-gdd.base"
+        }
+      ]
+    }
+  ]
+}

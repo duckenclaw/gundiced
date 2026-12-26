@@ -1,0 +1,240 @@
+{
+  "settings": {
+    "migrated": 6,
+    "iconPacksPath": ".obsidian/icons",
+    "fontSize": 16,
+    "emojiStyle": "native",
+    "iconColor": null,
+    "recentlyUsedIcons": [],
+    "recentlyUsedIconsSize": 5,
+    "rules": [
+      {
+        "rule": "^docs$",
+        "icon": "LiBookOpen",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 0,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd$",
+        "icon": "LiScroll",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 1,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/weapons$",
+        "icon": "LiCrosshair",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 2,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/levels$",
+        "icon": "LiMap",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 3,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/terrain$",
+        "icon": "LiBrickWall",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 4,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/feel$",
+        "icon": "LiSparkles",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 5,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/mechanics$",
+        "icon": "LiCog",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 6,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/tech$",
+        "icon": "LiWrench",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 7,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/_meta$",
+        "icon": "LiCompass",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 8,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/_templates$",
+        "icon": "LiLayoutTemplate",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 9,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/_attachments$",
+        "icon": "LiPaperclip",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 10,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/tasks$",
+        "icon": "LiListChecks",
+        "color": "#009b4c",
+        "for": "folders",
+        "order": 11,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/weapons/[^/]+\\.md$",
+        "icon": "LiCrosshair",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 12,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/levels/[^/]+\\.md$",
+        "icon": "LiMap",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 13,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/terrain/[^/]+\\.md$",
+        "icon": "LiBox",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 14,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/feel/[^/]+\\.md$",
+        "icon": "LiSparkles",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 15,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/mechanics/[^/]+\\.md$",
+        "icon": "LiZap",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 16,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/tech/[^/]+\\.md$",
+        "icon": "LiCpu",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 17,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/_templates/[^/]+\\.md$",
+        "icon": "LiFileCode",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 18,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/tasks/[^/]+\\.md$",
+        "icon": "LiListTodo",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 19,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/GDD\\.md$",
+        "icon": "LiBookMarked",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 20,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/decisions\\.md$",
+        "icon": "LiGavel",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 21,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/glossary\\.md$",
+        "icon": "LiLanguages",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 22,
+        "useFilePath": true
+      },
+      {
+        "rule": "\\.base$",
+        "icon": "LiTable",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 23,
+        "useFilePath": true
+      },
+      {
+        "rule": "\\.canvas$",
+        "icon": "LiMap",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 24,
+        "useFilePath": true
+      },
+      {
+        "rule": "^docs/gdd/_meta/[^/]+\\.md$",
+        "icon": "LiCompass",
+        "color": "#009b4c",
+        "for": "files",
+        "order": 25,
+        "useFilePath": true
+      }
+    ],
+    "extraMargin": {
+      "top": 0,
+      "right": 4,
+      "bottom": 0,
+      "left": 0
+    },
+    "iconInTabsEnabled": true,
+    "iconInTitleEnabled": false,
+    "iconInTitlePosition": "above",
+    "iconInFrontmatterEnabled": false,
+    "iconInFrontmatterFieldName": "icon",
+    "iconColorInFrontmatterFieldName": "iconColor",
+    "iconsBackgroundCheckEnabled": false,
+    "iconsInNotesEnabled": true,
+    "iconsInLinksEnabled": true,
+    "iconIdentifier": ":",
+    "lucideIconPackType": "native",
+    "debugMode": false,
+    "useInternalPlugins": false
+  }
+}

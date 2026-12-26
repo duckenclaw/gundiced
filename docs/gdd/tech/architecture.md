@@ -1,0 +1,99 @@
+---
+id: architecture
+name: Architecture
+type: tech
+tags: [gdd/tech]
+aliases: [Code structure, Folder layout]
+category: code
+status: prototype
+updated: 2026-12-26
+---
+
+# Architecture
+
+How the design maps onto the Godot project. Read this before adding a weapon, a level or something new on the board.
+
+## Design → code map
+
+```mermaid
+flowchart LR
+  MENU["MainMenu"] -- "level_path" --> MA["Match<br/>turns and AP"]
+  MA -- "builds" --> BO["Board<br/>all grid rules"]
+  MA -- "set_controllable" --> P["Player"]
+  P -- "action_performed · end_turn_requested · died" --> MA
+  P -- "moved · shot" --> MA
+  P -- "asks: can I move, what do I hit" --> BO
+  BO -- "take_hit" --> P
+  MA -- "roll · dismiss" --> DI["DiceRoll"]
+  MA -- "AP, banner, hint" --> HU["Hud"]
+  P -- "changed" --> HU
+  MA -- "last turn" --> GH["TurnGhost"]
+  MA -- "on_turn_started" --> HZ["Hazard"]
+```
+
+| GDD page | Numbers | Behavior |
+|---|---|---|
+| [Turns](../mechanics/turn-loop.md), [AP](../mechanics/action-points.md) | [match.gd](../../../src/match/match.gd) | [match.gd](../../../src/match/match.gd) |
+| [Movement](../mechanics/movement-and-pushing.md), [aiming](../mechanics/aiming-and-firing.md) | [player.gd](../../../src/entities/player.gd) | [player.gd](../../../src/entities/player.gd) asks, [board.gd](../../../src/board/board.gd) answers |
+| [Weapons](../weapons/README.md) | `DATA` in [weapons.gd](../../../src/entities/weapons.gd) | `fire()` in [player.gd](../../../src/entities/player.gd) |
+| [Fire and grenades](../mechanics/explosions-and-fire.md) | — | [hazard.gd](../../../src/entities/hazard.gd), `explode()` in [board.gd](../../../src/board/board.gd) |
+| [Terrain](../terrain/README.md) | Each script | `src/entities/` |
+| [Levels](../levels/README.md) | `layout` in each scene | [board.gd](../../../src/board/board.gd) |
+| [Look & feel](../feel/README.md) | Constants and literals | `src/fx/`, `src/ui/` |
+
+**Where a number lives:** every page lists it under `source:`. The game is right, the GDD follows; `tools/gdd_check.gd` compares the two.
+
+## Principles
+- **Match owns AP, Player owns actions.** A player reports `action_performed` only when something worked. The match takes the point.
+- **Board owns the rules.** Nothing else decides what is free, pushable or hit.
+- **Anything with `take_hit(dir)` can be shot.** `dir` is the way the hit travels; zero can't be blocked.
+- **Scenes are thin.** Entities, HUD and dice build their nodes in code.
+
+## Folders
+
+| Path | Contents |
+|---|---|
+| `src/match/` | Turn loop, AP, camera |
+| `src/board/` | Board, grid math, aim preview, turn replay |
+| `src/entities/` | Player, crate, door, decor, pickups, plates, hazards, weapon table |
+| `src/levels/` | One scene per level |
+| `src/ui/` | Menu, HUD, dice |
+| `src/fx/` | Effects and sounds |
+| `src/globals/` | Settings autoload |
+| `addons/` | Shared kits, as git submodules |
+| `tests/` | [Rule tests](tests.md) |
+| `docs/`, `tools/` | This GDD and tools (ignored by Godot) |
+
+## Autoloads
+All but `GameSettings` come straight from the `core` kit.
+
+| Name | Used for |
+|---|---|
+| `SceneManager` | Fades between menu and duel |
+| `AudioManager` | Plays sounds |
+| `GameSettings` | Loads saved volumes, screen and keys. Nothing in the game changes them yet |
+| `EventBus` | Told about damage and deaths by the health component; nobody listens |
+| `Debug` | Frame rate overlay, F3 |
+| `SaveManager`, `Localization` | Not used by the game itself |
+
+## Groups
+`occupant` is everything solid that takes a cell (players, crates, decor). `player`, `crate`, `obstacle`, `door`, `pickup`, `special_cell` and `hazard` name each kind. `game_camera` is how effects find the camera to shake.
+
+## Recipes
+**New weapon:** add it to `Kind` and `DATA` in [weapons.gd](../../../src/entities/weapons.gd), a branch in `fire()` and, if its preview differs, in `_update_preview()` in [player.gd](../../../src/entities/player.gd). Give it a letter in `PICKUPS` in [board.gd](../../../src/board/board.gd) and in `THINGS` in `tools/gdd_check.gd`. Then a page from the weapon template, and a test.
+
+**New action:** do it in [player.gd](../../../src/entities/player.gd) and emit `action_performed` when it worked. It then costs AP by itself.
+
+**New thing on the board:** a script in `src/entities/` with a `cell`. Join `occupant` if it is solid, have `take_hit` if it can be shot. Give it a letter in `_build_cell()` in [board.gd](../../../src/board/board.gd) and in `THINGS` in `tools/gdd_check.gd`.
+
+**New level:** see [Levels](../levels/README.md#add-a-level).
+
+## Commands
+
+```bash
+godot --path .                                                      # play
+godot --headless --path . --import                                  # after adding a class_name
+godot --headless --path . --script tests/test_gundiced.gd           # rule tests
+godot --headless --path . --script tools/gdd_check.gd               # GDD vs game
+godot --headless --path . --script tools/gdd_check.gd -- --write    # update the GDD's numbers and tables
+```

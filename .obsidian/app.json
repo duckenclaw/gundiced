@@ -1,0 +1,23 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "alwaysUpdateLinks": true,
+  "attachmentFolderPath": "docs/gdd/_attachments",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs/gdd",
+  "showFrontmatter": false,
+  "propertiesInDocument": "visible",
+  "readableLineLength": false,
+  "showLineNumber": true,
+  "strictLineBreaks": false,
+  "userIgnoreFilters": [
+    "src/",
+    "assets/",
+    "addons/",
+    "tests/",
+    "builds/",
+    "_ci/",
+    "tools/",
+    ".godot/"
+  ]
+}

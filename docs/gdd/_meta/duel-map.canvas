@@ -1,0 +1,182 @@
+{
+  "nodes": [
+    {
+      "id": "turn",
+      "type": "file",
+      "file": "docs/gdd/mechanics/turn-loop.md",
+      "x": -160,
+      "y": -90,
+      "width": 320,
+      "height": 180,
+      "color": "6"
+    },
+    {
+      "id": "ap",
+      "type": "file",
+      "file": "docs/gdd/mechanics/action-points.md",
+      "x": 340,
+      "y": -90,
+      "width": 320,
+      "height": 180,
+      "color": "4"
+    },
+    {
+      "id": "move",
+      "type": "file",
+      "file": "docs/gdd/mechanics/movement-and-pushing.md",
+      "x": 840,
+      "y": -250,
+      "width": 320,
+      "height": 180,
+      "color": "5"
+    },
+    {
+      "id": "aim",
+      "type": "file",
+      "file": "docs/gdd/mechanics/aiming-and-firing.md",
+      "x": 840,
+      "y": 70,
+      "width": 320,
+      "height": 180,
+      "color": "2"
+    },
+    {
+      "id": "terrain",
+      "type": "file",
+      "file": "docs/gdd/terrain/README.md",
+      "x": 1340,
+      "y": -250,
+      "width": 320,
+      "height": 180
+    },
+    {
+      "id": "weapons",
+      "type": "file",
+      "file": "docs/gdd/weapons/README.md",
+      "x": 1340,
+      "y": -570,
+      "width": 320,
+      "height": 180,
+      "color": "3"
+    },
+    {
+      "id": "boom",
+      "type": "file",
+      "file": "docs/gdd/mechanics/explosions-and-fire.md",
+      "x": 1340,
+      "y": 70,
+      "width": 320,
+      "height": 180,
+      "color": "1"
+    },
+    {
+      "id": "win",
+      "type": "file",
+      "file": "docs/gdd/mechanics/damage-and-winning.md",
+      "x": 1340,
+      "y": 390,
+      "width": 320,
+      "height": 180,
+      "color": "1"
+    },
+    {
+      "id": "plate",
+      "type": "file",
+      "file": "docs/gdd/terrain/bonus-plate.md",
+      "x": 840,
+      "y": -570,
+      "width": 320,
+      "height": 180,
+      "color": "4"
+    },
+    {
+      "id": "note",
+      "type": "text",
+      "text": "## Duel map\nHow one turn feeds the next. The die sets how much can happen; the board decides what is worth doing.\n\nSketch new ideas here as text cards.",
+      "x": -660,
+      "y": -90,
+      "width": 360,
+      "height": 220
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "fromNode": "turn",
+      "toNode": "ap",
+      "label": "rolls"
+    },
+    {
+      "id": "e1",
+      "fromNode": "ap",
+      "toNode": "move",
+      "label": "one each"
+    },
+    {
+      "id": "e2",
+      "fromNode": "ap",
+      "toNode": "aim",
+      "label": "one per shot"
+    },
+    {
+      "id": "e3",
+      "fromNode": "move",
+      "toNode": "terrain",
+      "label": "pushes, swings"
+    },
+    {
+      "id": "e4",
+      "fromNode": "move",
+      "toNode": "weapons",
+      "label": "picks up"
+    },
+    {
+      "id": "e5",
+      "fromNode": "move",
+      "toNode": "plate",
+      "label": "ends on"
+    },
+    {
+      "id": "e6",
+      "fromNode": "plate",
+      "toNode": "ap",
+      "label": "more next turn"
+    },
+    {
+      "id": "e7",
+      "fromNode": "weapons",
+      "toNode": "aim",
+      "label": "what is fired"
+    },
+    {
+      "id": "e8",
+      "fromNode": "aim",
+      "toNode": "boom",
+      "label": "RPG, throws"
+    },
+    {
+      "id": "e9",
+      "fromNode": "aim",
+      "toNode": "win",
+      "label": "hit"
+    },
+    {
+      "id": "e10",
+      "fromNode": "boom",
+      "toNode": "win",
+      "label": "hit"
+    },
+    {
+      "id": "e11",
+      "fromNode": "terrain",
+      "toNode": "aim",
+      "label": "blocks lines"
+    },
+    {
+      "id": "e12",
+      "fromNode": "turn",
+      "toNode": "boom",
+      "label": "sets off grenades"
+    }
+  ]
+}
