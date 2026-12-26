@@ -26,11 +26,11 @@ It describes the game **as it is built**. The hub has no tuning numbers, so they
 
 ## 1. Pitch
 
-**Gundiced** is a turn-based duel for two, on one keyboard or with gamepads. Two robot gunslingers face off on a small grid. A die decides how much each can do this turn; one clean hit ends it. Crates, swinging doors and a few borrowed weapons turn every roll into a small puzzle: get a line on the other player without leaving one on yourself.
+**Gundiced** is a turn-based duel for two, on one keyboard, with gamepads or online. Two robot gunslingers face off on a small grid. A die decides how much each can do this turn; one clean hit ends it. Crates, swinging doors and a few borrowed weapons turn every roll into a small puzzle: get a line on the other player without leaving one on yourself.
 
 **Genre:** Turn-based tactics / local versus
 **Engine:** Godot 4 (GL Compatibility)
-**Platforms:** Web (local play) and desktop
+**Platforms:** Desktop, and web without online play
 **Audience:** TBD
 **References:** TBD
 **Pillars** *(read from the current design; to be confirmed, [Q9](gdd/decisions.md))*
@@ -78,6 +78,7 @@ Each player has their own controls with a gamepad connected; otherwise they [sha
 |---|---|---|
 | Turn loop | Contest for the first turn, then roll, act, hand over | [turn-loop.md](gdd/mechanics/turn-loop.md) |
 | Action points | One per move or shot; aiming is free | [action-points.md](gdd/mechanics/action-points.md) |
+| Online | Host or join by address; same rules | [online-play.md](gdd/mechanics/online-play.md) |
 | Winning | One hit kills; last one standing | [damage-and-winning.md](gdd/mechanics/damage-and-winning.md) |
 
 ---
@@ -148,9 +149,9 @@ All are open from the start. Nothing is unlocked or saved between duels.
 
 **Playable:** everything on this page, from menu to rematch.
 
-**Not there yet:** a level that uses the newest pieces or a drain plate, music, online play.
+**Not there yet:** a level that uses the newest pieces or a drain plate, music, Steam invites.
 
-**Decided, not built:** own controls for each player, online play by Steam invite or address ([decisions](gdd/decisions.md)).
+**Decided, not built:** Steam invites for online play ([decisions](gdd/decisions.md)).
 
 **Not planned:** computer opponent, story.
 
@@ -160,7 +161,6 @@ All are open from the start. Nothing is unlocked or saved between duels.
 
 Tracked in [tasks](tasks.base) and [open questions](gdd/decisions.md):
 
-- [Complete the key list in the menu](tasks/menu-key-list.md)
 - [Test plates and skipped turns](tasks/test-plates-and-skips.md)
 
 ---

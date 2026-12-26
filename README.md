@@ -113,6 +113,13 @@ With two gamepads, or a gamepad and the keyboard, each player has their own cont
 Without a gamepad both share the keyboard, turn by turn. Every key and button can be
 changed in the options, which use the Settings Kit's rebind rows.
 
+## Online
+
+One player picks **Play online → Host a duel**, the other types the address shown there.
+In the same network that is all; over the internet the host's router has to forward UDP
+port 24610. Both games run the same duel from one dice seed and only send actions,
+each with a checksum of the board. The web build has local play only.
+
 ## Making levels
 
 A level is a scene whose root uses [`src/board/board.gd`](src/board/board.gd). Levels
@@ -130,9 +137,11 @@ Then add it to `Match.LEVELS` in [`src/match/match.gd`](src/match/match.gd).
 - `src/entities/`: `Player`, `Crate`, `Door`, `Obstacle`, `Pickup`, `SpecialCell`,
   `Hazard`, the `Weapons` table.
 - `src/match/`: the turn loop, AP and camera.
-- `src/ui/`: main menu, HUD and the dice roll animation.
+- `src/net/`: online duels.
+- `src/ui/`: menus, options, HUD and the dice roll animation.
 - `src/fx/`: projectiles, particles, popups, screen shake, SFX routing.
 - `tests/test_gundiced.gd`: headless rule tests, run in CI.
+- `tests/test_online.gd`: two copies of the game playing each other, run in CI.
 - `tools/make_palette.gd`: makes the level palette from the table in `src/board/pieces.gd`.
 - `tools/placeholder_art.py`: draws stand-in pictures for pieces without final art.
 - `tools/synth_sfx.py`: regenerates the synthesized sound effects (`python3 tools/synth_sfx.py`).
@@ -142,6 +151,7 @@ Then add it to `Match.LEVELS` in [`src/match/match.gd`](src/match/match.gd).
 ```bash
 godot --headless --path . --import
 godot --headless --path . --script tests/test_gundiced.gd
+godot --headless --path . --script tests/test_online.gd
 ```
 
 ## Design document
