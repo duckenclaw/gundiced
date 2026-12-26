@@ -1,11 +1,12 @@
 class_name Crate
 extends Node2D
 ## Pushable cover. 1 HP (a components_kit Health), blocks movement and shots,
-## and is pushed in chains by Board.try_push.
+## and is pushed in chains by Board.push.
 
 const TEX := preload("res://assets/props/crate.png")
 
 var cell: Vector2i
+var texture: Texture2D = TEX
 var health: Health
 var _sprite: Sprite2D
 var _move_tween: Tween
@@ -14,7 +15,7 @@ var _move_tween: Tween
 func _ready() -> void:
 	add_to_group("crate")
 	add_to_group("occupant")
-	_sprite = Props.make_sprite(self, TEX, 60.0)
+	_sprite = Props.make_sprite(self, texture, 60.0)
 	health = Health.new()
 	health.max_health = 1.0
 	health.current_health = 1.0

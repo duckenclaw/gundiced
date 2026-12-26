@@ -4,7 +4,7 @@ extends Node2D
 ## set_controllable(); every successful action ends with `action_performed`,
 ## which is what spends AP. Failed actions never emit it, so they cost nothing.
 
-signal action_performed
+signal action_performed(cost: int)
 signal died(player: Player)
 signal changed  ## weapon, ammo or shield changed (HUD refresh)
 signal end_turn_requested
@@ -35,6 +35,8 @@ var ammo := -1
 var has_shield := false
 var shield_dir := Vector2i.RIGHT
 var health: Health
+## AP left this turn, told by the match. Plenty when there is no match.
+var points := 99
 
 var _aim_dir := Vector2i.RIGHT
 var _throw_cell := Vector2i.ZERO
@@ -108,10 +110,13 @@ func set_controllable(v: bool) -> void:
 func _process(_delta: float) -> void:
 	if not controllable or Engine.is_editor_hint():
 		return
-	match state:
-		State.IDLE: _idle_input()
-		State.AIMING: _aim_input()
-		State.SHIELD_AIM: _shield_input()
+	for what: StringName in [&"end_turn", &"shoot", &"cancel", &"shield"]:
+		if Input.is_action_just_pressed(what):
+			act(what)
+			return
+	var d := _pressed_dir()
+	if d != Vector2i.ZERO:
+		act(&"move", d)
 
 
 func _pressed_dir() -> Vector2i:
@@ -122,43 +127,27 @@ func _pressed_dir() -> Vector2i:
 	return Vector2i.ZERO
 
 
-func _idle_input() -> void:
-	if Input.is_action_just_pressed("end_turn"):
-		end_turn_requested.emit()
+## Everything a player can do goes through here, wherever it comes from. The same
+## calls in the same order, with the same rolls, always give the same duel.
+func act(what: StringName, dir := Vector2i.ZERO) -> void:
+	if not controllable:
 		return
-	if Input.is_action_just_pressed("shoot"):
-		enter_aim()
-		return
-	if Input.is_action_just_pressed("shield"):
-		enter_shield_aim()
-		return
-	var d := _pressed_dir()
-	if d != Vector2i.ZERO:
-		try_move(d)
-
-
-func _aim_input() -> void:
-	if Input.is_action_just_pressed("shoot"):
-		fire()
-		return
-	if Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("shield"):
-		_exit_aim()
-		return
-	var d := _pressed_dir()
-	if d != Vector2i.ZERO:
-		aim(d)
-
-
-func _shield_input() -> void:
-	if Input.is_action_just_pressed("shield") or Input.is_action_just_pressed("cancel") or Input.is_action_just_pressed("shoot"):
-		_exit_aim()
-		return
-	var d := _pressed_dir()
-	if d != Vector2i.ZERO:
-		shield_dir = d
-		Sfx.named("step", 1.6)
-		_refresh_visuals()
-		board.overlay.show_shield(position, shield_dir, color)
+	match state:
+		State.IDLE:
+			match what:
+				&"move": try_move(dir)
+				&"shoot": enter_aim()
+				&"shield": enter_shield_aim()
+				&"end_turn": end_turn_requested.emit()
+		State.AIMING:
+			match what:
+				&"move": aim(dir)
+				&"shoot": fire()
+				&"cancel", &"shield": _exit_aim()
+		State.SHIELD_AIM:
+			match what:
+				&"move": _turn_shield(dir)
+				&"cancel", &"shield", &"shoot": _exit_aim()
 
 
 # --- Movement ------------------------------------------------------------------
@@ -178,6 +167,11 @@ func try_move(dir: Vector2i) -> bool:
 	if not ok:
 		_bump(dir)
 		return false
+	var cost := board.move_cost(to)
+	if cost > points:
+		_bump(dir)
+		Fx.popup(board, position, "Needs %d AP" % cost, Color(0.85, 0.85, 0.85))
+		return false
 
 	if door:
 		door.pass_through(cell, to)
@@ -186,6 +180,7 @@ func try_move(dir: Vector2i) -> bool:
 	_face(dir)
 	moved.emit(cell, to)
 	cell = to
+	board.update_gates()
 	state = State.BUSY
 	Sfx.named("step", 1.0, 0.1)
 	_tilt = -_tilt
@@ -199,16 +194,35 @@ func try_move(dir: Vector2i) -> bool:
 	_anim.parallel().tween_property(_body, "rotation_degrees", 0.0, MOVE_TIME * 0.5)
 	await _anim.finished
 
+	_arrive()
+	if state != State.DEAD:
+		state = State.IDLE
+	board.update_gates()
+	action_performed.emit(cost)
+	return true
+
+
+## Moved by something else, a rail or a lasso, over `path`. Fire on the way counts.
+func carry(path: Array[Vector2i]) -> void:
+	for c in path:
+		cell = c
+		if board.is_deadly(c):
+			break
+	if _anim:
+		_anim.kill()
+	_anim = create_tween()
+	_anim.tween_property(self, "position", Grid.to_world(cell), MOVE_TIME * 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_arrive()
+
+
+## What happens on the cell the player is on now.
+func _arrive() -> void:
 	var p := board.pickup_at(cell)
 	if p:
 		_collect(p)
 	if board.is_deadly(cell):
 		Fx.popup(board, position, "BURNED", Color(1, 0.5, 0.2))
 		kill()
-	if state != State.DEAD:
-		state = State.IDLE
-	action_performed.emit()
-	return true
 
 
 func _bump(dir: Vector2i) -> void:
@@ -296,11 +310,20 @@ func _update_preview() -> void:
 		var aoe := Grid.cross(_throw_cell)
 		board.overlay.show_aim(origin, Grid.to_world(_throw_cell), [_throw_cell] as Array[Vector2i], aoe, color)
 		return
-	var res := board.trace(cell, _aim_dir, weapon == Weapons.Kind.SNIPER)
+	var res := _trace(_aim_dir)
 	var to := board.impact_point(cell, _aim_dir, res)
 	var targets: Array[Vector2i] = []
 	var aoe: Array[Vector2i] = []
-	if weapon == Weapons.Kind.RPG:
+	if weapon == Weapons.Kind.SHOTGUN:
+		for lane: Dictionary in _lanes(_aim_dir):
+			for i in range(1, absi((lane["end"] - lane["from"]).x + (lane["end"] - lane["from"]).y) + 1):
+				aoe.append(lane["from"] + _aim_dir * i)
+			if lane["stop"] != null:
+				targets.append(_cell_of(lane["stop"], lane))
+	elif weapon == Weapons.Kind.LASSO:
+		if _can_pull(res["stop"]):
+			targets.append(res["stop"].cell)
+	elif weapon == Weapons.Kind.RPG:
 		aoe = Grid.cross(res["blast"])
 	elif weapon == Weapons.Kind.SNIPER:
 		for h in res["hits"]:
@@ -308,6 +331,25 @@ func _update_preview() -> void:
 	elif res["stop"] != null:
 		targets.append(_cell_of(res["stop"], res))
 	board.overlay.show_aim(origin, to, targets, aoe, color)
+
+
+## The line the weapon in hand shoots along `dir`.
+func _trace(dir: Vector2i) -> Dictionary:
+	return board.trace(cell, dir, weapon == Weapons.Kind.SNIPER, Weapons.reach(weapon))
+
+
+## The shotgun's three lines: ahead, and one on either side.
+func _lanes(dir: Vector2i) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for side in [Vector2i.ZERO, Vector2i(dir.y, dir.x), -Vector2i(dir.y, dir.x)]:
+		var lane := board.trace(cell + side, dir, false, Weapons.reach(weapon))
+		lane["from"] = cell + side
+		out.append(lane)
+	return out
+
+
+func _can_pull(what: Variant) -> bool:
+	return what is Player or what is Crate
 
 
 func _cell_of(n: Node, res: Dictionary) -> Vector2i:
@@ -344,14 +386,15 @@ func fire() -> void:
 		Weapons.Kind.REVOLVER: Sfx.named("revolver")
 		Weapons.Kind.SNIPER: Sfx.named("sniper")
 		Weapons.Kind.RPG: Sfx.named("rpg")
+		Weapons.Kind.SHOTGUN: Sfx.named("revolver", 0.65)
 		_: Sfx.named("throw")
-	Fx.muzzle(board, origin + fdir * 26.0, fdir)
+	if weapon != Weapons.Kind.LASSO:
+		Fx.muzzle(board, origin + fdir * 26.0, fdir)
 	_recoil(fdir)
 	if Weapons.is_thrown(weapon):
 		shot.emit(origin, Grid.to_world(_throw_cell))
 	else:
-		var preview := board.trace(cell, dir, weapon == Weapons.Kind.SNIPER)
-		shot.emit(origin, board.impact_point(cell, dir, preview))
+		shot.emit(origin, board.impact_point(cell, dir, _trace(dir)))
 	match weapon:
 		Weapons.Kind.REVOLVER:
 			var res := board.trace(cell, dir)
@@ -372,6 +415,32 @@ func fire() -> void:
 			var blast: Vector2i = res["blast"]
 			await Fx.projectile(board, Fx.ROCKET, origin, Grid.to_world(blast), 40.0, 1400.0)
 			board.explode(blast, dir)
+		Weapons.Kind.SHOTGUN:
+			var stops := []
+			Fx.shake(self, 9.0)
+			var landed: Signal
+			for lane in _lanes(dir):
+				stops.append(lane["stop"])
+				landed = Fx.projectile(board, Fx.BULLET, origin, board.impact_point(lane["from"], dir, lane), 18.0, 1600.0)
+			await landed
+			for stop: Variant in stops:
+				# A barrel hit first may already have broken the next one.
+				if is_instance_valid(stop) and not stop.is_queued_for_deletion() and stop.has_method("take_hit"):
+					stop.take_hit(dir)
+		Weapons.Kind.LASSO:
+			var res := _trace(dir)
+			var caught: Variant = res["stop"] if _can_pull(res["stop"]) else null
+			await Fx.rope(board, origin, board.impact_point(cell, dir, res))
+			if caught:
+				var path: Array[Vector2i] = []
+				var at: Vector2i = caught.cell - dir
+				while at != cell:
+					path.append(at)
+					at -= dir
+				if not path.is_empty() and caught is Player:
+					caught.carry(path)
+				elif not path.is_empty():
+					caught.slide_to(path[-1])
 		Weapons.Kind.MOLOTOV, Weapons.Kind.GRENADE:
 			var kind := weapon
 			await Fx.lob(board, Weapons.texture(kind), origin, Grid.to_world(_throw_cell))
@@ -385,11 +454,12 @@ func fire() -> void:
 			weapon = Weapons.Kind.REVOLVER
 			ammo = -1
 	changed.emit()
+	board.update_gates()
 	if state == State.DEAD:
 		return
 	state = State.IDLE
 	_refresh_visuals()
-	action_performed.emit()
+	action_performed.emit(1)
 
 
 func _spawn_hazard(kind: int) -> void:
@@ -427,6 +497,13 @@ func enter_shield_aim() -> void:
 		return
 	state = State.SHIELD_AIM
 	Sfx.named("ready", 1.3)
+	board.overlay.show_shield(position, shield_dir, color)
+
+
+func _turn_shield(dir: Vector2i) -> void:
+	shield_dir = dir
+	Sfx.named("step", 1.6)
+	_refresh_visuals()
 	board.overlay.show_shield(position, shield_dir, color)
 
 

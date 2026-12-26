@@ -60,6 +60,25 @@ static func projectile(parent: Node, tex: Texture2D, from: Vector2, to: Vector2,
 	return t.finished
 
 
+## A rope thrown to `to` and pulled back in. The returned signal is when it arrives.
+static func rope(parent: Node, from: Vector2, to: Vector2) -> Signal:
+	var line := Line2D.new()
+	line.width = 5.0
+	line.default_color = Color(0.87, 0.72, 0.44)
+	line.z_index = 5
+	line.add_point(from)
+	line.add_point(from)
+	parent.add_child(line)
+	var reach := func(v: Vector2) -> void: line.set_point_position(1, v)
+	var out := line.create_tween()
+	out.tween_method(reach, from, to, 0.16)
+	var back := line.create_tween()
+	back.tween_interval(0.18)
+	back.tween_method(reach, to, from, 0.2)
+	back.tween_callback(line.queue_free)
+	return out.finished
+
+
 ## Lobbed throw: spins and grows/shrinks to fake an arc.
 static func lob(parent: Node, tex: Texture2D, from: Vector2, to: Vector2) -> Signal:
 	var p := Sprite2D.new()
